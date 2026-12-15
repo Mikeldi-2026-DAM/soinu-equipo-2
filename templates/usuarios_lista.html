@@ -17,8 +17,26 @@
     </div>
 
     {% if usuarios %}
+    <!-- Barra de filtrado en tiempo real -->
+    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1.25rem; padding: 1rem; border-radius: 12px; background: #f8fafc; border: 1px solid var(--border-color);">
+        <div style="flex: 1; min-width: 240px;">
+            <label for="buscador-usuarios" style="margin-top: 0; font-size: 0.85rem; color: var(--text-muted);">
+                Filtrar asistentes al instante
+            </label>
+            <input type="search" id="buscador-usuarios" placeholder="Escribe nombre, apellidos, correo o DNI/NIE..." autocomplete="off">
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin-top: 1.2rem;">
+            <span id="contador-usuarios" style="font-size: 0.88rem; font-weight: 700; color: var(--primary-dark); background: rgba(13, 148, 136, 0.12); padding: 0.45rem 0.85rem; border-radius: 999px;" aria-live="polite">
+                Mostrando {{ usuarios|length }} de {{ usuarios|length }}
+            </span>
+            <button type="button" id="btn-limpiar-busqueda" class="btn btn-secondary" style="min-height: 44px; padding: 0.5rem 1rem;" hidden>
+                Limpiar
+            </button>
+        </div>
+    </div>
+
     <div style="overflow-x: auto;">
-        <table>
+        <table id="tabla-usuarios">
             <thead>
                 <tr>
                     <th>ID</th>
@@ -30,7 +48,7 @@
             </thead>
             <tbody>
                 {% for u in usuarios %}
-                <tr>
+                <tr class="fila-usuario" data-busqueda="{{ (u.nombre ~ ' ' ~ u.apellidos ~ ' ' ~ u.correo ~ ' ' ~ u.documento)|lower }}">
                     <td><strong>#{{ u.id }}</strong></td>
                     <td><a href="/usuarios/{{ u.id }}"><strong>{{ u.nombre }} {{ u.apellidos }}</strong></a></td>
                     <td>{{ u.correo }}</td>
@@ -49,6 +67,44 @@
             </tbody>
         </table>
     </div>
+
+    <div id="sin-resultados-usuarios" style="display: none; text-align: center; padding: 2rem 1rem; color: var(--text-muted);">
+        No se ha encontrado ningún usuario que coincida con tu búsqueda.
+    </div>
+
+    <script>
+        const inputBuscador = document.getElementById("buscador-usuarios");
+        const btnLimpiar = document.getElementById("btn-limpiar-busqueda");
+        const contadorUsuarios = document.getElementById("contador-usuarios");
+        const filasUsuarios = Array.from(document.querySelectorAll(".fila-usuario"));
+        const msgSinResultados = document.getElementById("sin-resultados-usuarios");
+        const tablaUsuarios = document.getElementById("tabla-usuarios");
+        const totalUsuarios = filasUsuarios.length;
+
+        function filtrarUsuarios() {
+            const termino = inputBuscador.value.trim().toLowerCase();
+            let visibles = 0;
+
+            filasUsuarios.forEach(fila => {
+                const texto = fila.dataset.busqueda || "";
+                const coincide = texto.includes(termino);
+                fila.style.display = coincide ? "" : "none";
+                if (coincide) visibles++;
+            });
+
+            contadorUsuarios.textContent = `Mostrando ${visibles} de ${totalUsuarios}`;
+            btnLimpiar.hidden = termino === "";
+            tablaUsuarios.style.display = visibles > 0 ? "" : "none";
+            msgSinResultados.style.display = visibles === 0 ? "block" : "none";
+        }
+
+        inputBuscador.addEventListener("input", filtrarUsuarios);
+        btnLimpiar.addEventListener("click", () => {
+            inputBuscador.value = "";
+            filtrarUsuarios();
+            inputBuscador.focus();
+        });
+    </script>
     {% else %}
         <p style="color: var(--text-muted);">Aún no hay usuarios registrados en la base de datos.</p>
     {% endif %}
