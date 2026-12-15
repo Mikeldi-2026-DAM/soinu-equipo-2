@@ -123,5 +123,16 @@ existe, la respuesta es 404.
 | `GET /api/entradas/{id}` | Un tipo (200 · 404). |
 | `POST /api/compras` | Crea una compra (201 · 422 datos mal · 409 sin plazas). |
 | `GET /api/compras/{id}` | Una compra (200 · 404). |
+| `GET /usuarios` | Lista de usuarios con enlaces a editar y dar de baja (200). |
+| `GET /usuarios/nuevo` | Formulario de alta, vacío (200). |
+| `POST /usuarios/nuevo` | Comprueba, hace el `INSERT` y redirige a la ficha (303 · 400 con el error en la página). |
+| `GET /usuarios/{id}` | Ficha de un usuario (200 · 404). |
+| `GET /usuarios/{id}/editar` | Formulario de modificación, relleno con sus datos (200 · 404). |
+| `POST /usuarios/{id}/editar` | Comprueba, hace el `UPDATE` y redirige a la ficha (303 · 400 · 404). |
+| `POST /usuarios/{id}/borrar` | Baja: `DELETE` y vuelta a la lista (303 · 404). |
+
+Los usuarios se guardan en `soinu.db` (SQLite), que se crea sola al arrancar y no se sube al repo. Las entradas y las
+compras siguen en memoria. Para probar documentos en el formulario: en la consola del navegador (F12), `generarDNI()` y
+`generarNIE()`.
 
 Para una prueba rápida sin navegador: `python main.py`.

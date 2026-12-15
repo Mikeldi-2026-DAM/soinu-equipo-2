@@ -446,3 +446,26 @@ if __name__ == "__main__":
           "(esperado 400 0 True)")
     print(c.post("/api/compras", json={"tipo_id": 4, "cantidad": 1, "nombre": "Ane", "correo": "a@e.com"})
           .status_code, "(esperado 409)")
+
+    # Usuarios: en una base de datos de pruebas, para no tocar soinu.db
+    import os
+    import db
+    db.ARCHIVO = "prueba.db"
+    if os.path.exists(db.ARCHIVO):
+        os.remove(db.ARCHIVO)
+    crear_tablas()
+    ane = {"nombre": "Ane", "apellidos": "Etxeberria", "correo": "Ane@Ejemplo.com", "documento": "12345678z"}
+    r = c.post("/usuarios/nuevo", data=ane)
+    print(r.status_code, r.url, "ane@ejemplo.com" in r.text, "(esperado 200 .../usuarios/1 True: alta y ficha)")
+    r = c.post("/usuarios/nuevo", data={**ane, "documento": "X1234567L"})
+    print(r.status_code, "Ya hay un usuario con ese correo" in r.text, "(esperado 400 True: correo repetido)")
+    r = c.post("/usuarios/nuevo", data={**ane, "correo": "otra@ejemplo.com"})
+    print(r.status_code, "Ya hay un usuario con ese DNI" in r.text, "(esperado 400 True: documento repetido)")
+    r = c.post("/usuarios/nuevo", data={**ane, "correo": "iker@ejemplo.com", "documento": "12345678A"})
+    print(r.status_code, "iker@ejemplo.com" in r.text, "(esperado 400 True: DNI mal sin JavaScript, sin perder lo escrito)")
+    r = c.post("/usuarios/1/editar", data={**ane, "apellidos": "Etxeberria Goñi"})
+    print(r.status_code, "Etxeberria Goñi" in c.get("/usuarios").text, "(esperado 200 True: modificado)")
+    print(c.post("/usuarios/1/borrar").status_code, "Etxeberria" in c.get("/usuarios").text,
+          "(esperado 200 False: baja)")
+    print(c.get("/usuarios/1").status_code, c.get("/usuarios/1/editar").status_code,
+          c.post("/usuarios/1/borrar").status_code, "(esperado 404 404 404)")
