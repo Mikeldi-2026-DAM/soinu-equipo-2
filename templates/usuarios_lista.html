@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Usuarios · SOINU{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <h2>Usuarios registrados</h2>
+    <a href="/usuarios/nuevo" class="btn">+ Nuevo usuario</a>
+</div>
+
+{% if usuarios %}
+<div class="card" style="padding: 0; overflow-x: auto;">
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre y apellidos</th>
+                <th>Correo</th>
+                <th>DNI / NIE</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in usuarios %}
+            <tr>
+                <td><a href="/usuarios/{{ u.id }}"><strong>{{ u.nombre }} {{ u.apellidos }}</strong></a></td>
+                <td>{{ u.correo }}</td>
+                <td>{{ u.documento }}</td>
+                <td style="display: flex; gap: 0.5rem;">
+                    <a href="/usuarios/{{ u.id }}/editar" class="btn btn-secondary" style="padding: 0.3rem 0.7rem;">Editar</a>
+                    <form action="/usuarios/{{ u.id }}/borrar" method="post" style="margin: 0;"
+                          onsubmit="return confirm('¿Seguro que deseas dar de baja a {{ u.nombre }}?');">
+                        <button type="submit" class="btn btn-danger" style="padding: 0.3rem 0.7rem;">Baja</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <p>Todavía no hay usuarios dados de alta en el sistema.</p>
+</div>
+{% endif %}
+{% endblock %}

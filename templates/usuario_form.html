@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }} · SOINU{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>{{ titulo }}</h2>
+
+    {% if error %}
+        <div class="error-box">{{ error }}</div>
+    {% endif %}
+
+    <form action="{{ accion }}" method="post">
+        <label for="nombre">Nombre</label>
+        <input type="text" id="nombre" name="nombre" required
+               value="{{ usuario.nombre if usuario else '' }}">
+
+        <label for="apellidos">Apellidos</label>
+        <input type="text" id="apellidos" name="apellidos" required
+               value="{{ usuario.apellidos if usuario else '' }}">
+
+        <label for="correo">Correo electrónico</label>
+        <input type="email" id="correo" name="correo" required
+               value="{{ usuario.correo if usuario else '' }}">
+
+        <label for="documento">DNI o NIE</label>
+        <input type="text" id="documento" name="documento" data-dni required maxlength="9"
+               value="{{ usuario.documento if usuario else '' }}">
+
+        <div style="margin-top: 1.5rem;">
+            <button type="submit" class="btn">Guardar usuario</button>
+            <a href="/usuarios" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

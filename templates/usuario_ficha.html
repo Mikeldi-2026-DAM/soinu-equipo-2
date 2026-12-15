@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ usuario.nombre }} {{ usuario.apellidos }} · SOINU{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Ficha de usuario #{{ usuario.id }}</h2>
+    <p><strong>Nombre completo:</strong> {{ usuario.nombre }} {{ usuario.apellidos }}</p>
+    <p><strong>Correo electrónico:</strong> {{ usuario.correo }}</p>
+    <p><strong>DNI / NIE:</strong> {{ usuario.documento }}</p>
+    <p><strong>Fecha de alta:</strong> {{ usuario.fecha_alta }}</p>
+
+    <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem;">
+        <a href="/usuarios/{{ usuario.id }}/editar" class="btn">Editar datos</a>
+        <form action="/usuarios/{{ usuario.id }}/borrar" method="post" style="margin: 0;"
+              onsubmit="return confirm('¿Dar de baja definitivamente a este usuario?');">
+            <button type="submit" class="btn btn-danger">Dar de baja</button>
+        </form>
+        <a href="/usuarios" class="btn btn-secondary">Volver al listado</a>
+    </div>
+</div>
+{% endblock %}
