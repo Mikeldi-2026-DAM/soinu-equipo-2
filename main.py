@@ -1,4 +1,5 @@
 import re
+import sqlite3
 from datetime import datetime
 from threading import Lock
 
@@ -7,8 +8,11 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
+from db import conectar, crear_tablas
+
 app = FastAPI(title="Entradas SOINU")
 templates = Jinja2Templates(directory="templates")
+crear_tablas()
 
 
 # ---------- DATOS ----------
