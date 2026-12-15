@@ -86,19 +86,11 @@
     }
     /* El texto empieza alineado con el logo de la cabecera */
     .reclamo { padding: 3rem 3.5rem 3rem max(1.25rem, calc((100vw - 70rem) / 2 + 1.25rem)); align-self: center; min-width: 0; }
-    /* El texto va en su propio cartel mate, como el panel de entradas, para que se lea sobre la foto */
-    .cartel {
-      max-width: 40rem; padding: 2.25rem 2.5rem 2rem; border-radius: var(--radio);
-      background: rgba(255, 255, 255, .62); border: 1px solid rgba(255, 255, 255, .75);
-      -webkit-backdrop-filter: blur(20px) saturate(120%); backdrop-filter: blur(20px) saturate(120%);
-      box-shadow: 0 1.5rem 3rem -1.75rem rgba(18, 44, 58, .4);
-    }
-    /* En la portada el texto ya tiene su cartel: la foto se ve casi sin velo */
-    body.pagina-portada { background-image: linear-gradient(rgba(243, 246, 244, .12), rgba(243, 246, 244, .12)), url("/static/fondo.jpg"), linear-gradient(180deg, #b9daf0, #b7d4a8); }
+    .reclamo > * { max-width: 40rem; }   /* el límite es para el texto, no para el margen izquierdo */
     .reclamo .antetitulo { display: inline-block; font-weight: 700; letter-spacing: .25em; text-transform: uppercase; font-size: .78rem; color: var(--cian); border: 1px solid var(--linea); border-radius: 99px; padding: .35rem .9rem; background: rgba(255, 255, 255, .6); }
-    .reclamo h1 { font-size: clamp(3rem, 6.5vw, 5.4rem); font-weight: 900; letter-spacing: .06em; margin: 1.1rem 0 .4rem; filter: drop-shadow(0 0 2.5rem rgba(217, 72, 42, .18)); background: var(--degradado); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .reclamo .lema { font-family: var(--letra-titulo); font-weight: 700; font-size: clamp(1.2rem, 2.2vw, 1.55rem); line-height: 1.25; margin: 0 0 1rem; }
-    .reclamo .entradilla { color: var(--suave); font-size: 1.05rem; margin: 0 0 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--linea); }
+    .reclamo h1 { font-size: clamp(3.2rem, 8vw, 6.2rem); font-weight: 900; letter-spacing: .06em; margin: 1.1rem 0 .4rem; filter: drop-shadow(0 0 2.5rem rgba(217, 72, 42, .18)); background: var(--degradado); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .reclamo .lema { font-family: var(--letra-titulo); font-weight: 700; font-size: clamp(1.25rem, 2.6vw, 1.7rem); line-height: 1.25; margin: 0 0 1rem; }
+    .reclamo .entradilla { color: var(--suave); font-size: 1.08rem; margin: 0 0 1.75rem; max-width: 34rem; }
     .motivos { list-style: none; padding: 0; margin: 0 0 1.75rem; display: grid; gap: 1rem; }
     .motivos li { display: grid; grid-template-columns: .75rem 1fr; gap: .9rem; align-items: baseline; }
     .motivos li::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--rosa); box-shadow: 0 0 0 .25rem rgba(217, 72, 42, .15); }
@@ -140,14 +132,35 @@
     .opcion.agotada .etiqueta-agotada { font-size: .7rem; }
     @media (max-width: 900px) {
       .portada { grid-template-columns: 1fr; min-height: 0; }
-      .reclamo { padding: 1.5rem 1rem; }
-      .cartel { padding: 1.75rem 1.4rem 1.5rem; }
-      .reclamo .antetitulo { letter-spacing: .14em; font-size: .7rem; }
+      .reclamo { padding: 2rem 1.25rem; }
       .panel-entradas { position: static; max-height: none; border-left: 0; border-top: 1px solid rgba(255, 255, 255, .7); padding: 1.75rem 1.25rem .75rem; }
     }
     @media (max-width: 420px) {
       .opcion { grid-template-columns: 1fr; }
       .opcion .compra { flex-direction: row; justify-content: space-between; align-items: center; }
+    }
+
+    /* En escritorio la portada cabe entera en la ventana: cabecera, texto, entradas y pie, sin scroll.
+       Los tamaños dependen también del alto de la ventana (vh) para que quepa en portátiles. */
+    @media (min-width: 901px) {
+      body.pagina-portada { height: 100vh; height: 100dvh; }
+      .pagina-portada main { flex: 1; min-height: 0; display: flex; }
+      .pagina-portada .portada { flex: 1; min-height: 0; }
+      .pagina-portada .reclamo { padding-top: clamp(.75rem, 3vh, 2.5rem); padding-bottom: clamp(.75rem, 3vh, 2.5rem); }
+      .pagina-portada .reclamo h1 { font-size: clamp(2.6rem, min(8vw, 10vh), 6.2rem); margin: clamp(.4rem, 1.4vh, 1.1rem) 0 .3rem; }
+      .pagina-portada .reclamo .lema { font-size: clamp(1.1rem, min(2.4vw, 3.2vh), 1.7rem); margin-bottom: clamp(.5rem, 1.4vh, 1rem); }
+      .pagina-portada .reclamo .entradilla { font-size: clamp(.92rem, 1.9vh, 1.08rem); margin-bottom: clamp(.75rem, 2.6vh, 1.75rem); }
+      .pagina-portada .motivos { gap: clamp(.4rem, 1.5vh, 1rem); margin-bottom: clamp(.75rem, 2.4vh, 1.75rem); }
+      .pagina-portada .motivos span { font-size: clamp(.82rem, 1.7vh, .95rem); line-height: 1.45; }
+      .pagina-portada .panel-entradas { position: static; max-height: none; padding-top: clamp(1rem, 3.5vh, 2.25rem); }
+      .pagina-portada .opcion { padding-top: clamp(.6rem, 1.7vh, 1.1rem); padding-bottom: clamp(.6rem, 1.7vh, 1.1rem); }
+      .pagina-portada footer { padding: .55rem 1rem; font-size: .8rem; }
+      .pagina-portada footer .credito { display: inline; margin: 0 0 0 .5rem; }
+      .pagina-portada footer .credito::before { content: "· "; }
+    }
+    /* Ventanas bajas (portátiles pequeños): los motivos se quedan solo con el titular */
+    @media (min-width: 901px) and (max-height: 760px) {
+      .pagina-portada .motivos span { display: none; }
     }
 
     .precio { font-family: var(--letra-titulo); font-size: 2.2rem; font-weight: 900; }
