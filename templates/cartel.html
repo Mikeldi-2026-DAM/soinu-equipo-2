@@ -61,13 +61,16 @@
             <span class="badge-zona">LINE-UP OFICIAL · 3 ESCENARIOS</span>
             <h1 style="margin: 0.35rem 0; font-size: clamp(1.9rem, 4vw, 2.7rem);">Cartel & Horarios 2026</h1>
             <p style="color: var(--text-muted); max-width: 640px; margin: 0;">
-                Marca tus artistas favoritos con la estrella para crear tu ruta personalizada del festival.
+                Marca tus artistas favoritos con la estrella para crear tu ruta personalizada y descárgala en tu calendario.
             </p>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-end;">
+        <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center;">
             <button type="button" id="btn-filtrar-favs" class="btn btn-secondary" aria-pressed="false">
                 ★ Ver solo mi ruta (<span id="contador-favs">0</span>)
+            </button>
+            <button type="button" id="btn-exportar-ics" class="btn">
+                📅 Descargar mi ruta (.ics)
             </button>
         </div>
     </div>
@@ -88,7 +91,12 @@
 
     <div>
         {% for c in dia.conciertos %}
-        <div class="concierto-row" data-concierto-id="{{ c.id }}">
+        <div class="concierto-row"
+             data-concierto-id="{{ c.id }}"
+             data-dia="{{ dia.dia_id }}"
+             data-hora="{{ c.hora }}"
+             data-artista="{{ c.artista }}"
+             data-escenario="{{ c.escenario }}">
             <div class="hora-badge">{{ c.hora }}</div>
             <div>
                 <strong style="font-size: 1.15rem; display: block;">{{ c.artista }}</strong>
@@ -110,6 +118,7 @@
 
     const contadorEl = document.getElementById("contador-favs");
     const btnFiltro = document.getElementById("btn-filtrar-favs");
+    const btnExportarIcs = document.getElementById("btn-exportar-ics");
 
     function refrescarRuta() {
         contadorEl.textContent = favoritos.length;
@@ -149,6 +158,50 @@
         btnFiltro.setAttribute("aria-pressed", soloFavs);
         btnFiltro.style.borderColor = soloFavs ? "var(--primary)" : "#cbd5e1";
         refrescarRuta();
+    });
+
+    btnExportarIcs.addEventListener("click", () => {
+        const filas = Array.from(document.querySelectorAll(".concierto-row"))
+            .filter(r => favoritos.length === 0 || favoritos.includes(r.dataset.conciertoId));
+
+        const fechasBase = {
+            "jueves": "20260718",
+            "viernes": "20260719",
+            "sabado": "20260720"
+        };
+
+        let lineas = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//SOINU Festival 2026//Bilbao//ES"
+        ];
+
+        filas.forEach(r => {
+            const fecha = fechasBase[r.dataset.dia] || "20260718";
+            const [hh, mm] = r.dataset.hora.split(":");
+            const inicio = `${fecha}T${hh}${mm}00`;
+            const hhFin = String((parseInt(hh, 10) + 1) % 24).padStart(2, "0");
+            const fin = `${fecha}T${hhFin}${mm}00`;
+
+            lineas.push(
+                "BEGIN:VEVENT",
+                `UID:${r.dataset.conciertoId}@soinufestival.eus`,
+                `DTSTART:${inicio}`,
+                `DTEND:${fin}`,
+                `SUMMARY:SOINU 2026 · ${r.dataset.artista}`,
+                `LOCATION:${r.dataset.escenario} - SOINU Arena Bilbao`,
+                "END:VEVENT"
+            );
+        });
+
+        lineas.push("END:VCALENDAR");
+        const blob = new Blob([lineas.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const enlace = document.createElement("a");
+        enlace.href = url;
+        enlace.download = favoritos.length > 0 ? "mi_ruta_soinu_2026.ics" : "cartel_completo_soinu_2026.ics";
+        enlace.click();
+        URL.revokeObjectURL(url);
     });
 
     refrescarRuta();
