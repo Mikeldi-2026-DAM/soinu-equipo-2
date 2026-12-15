@@ -52,6 +52,14 @@
     }
     body::before { left: 4vw; transform: rotate(-16deg); background: linear-gradient(180deg, rgba(34, 211, 238, .14), transparent 75%); }
     body::after { right: 4vw; transform: rotate(16deg); background: linear-gradient(180deg, rgba(255, 46, 136, .16), transparent 75%); }
+
+    /* ===== Kobetamendi: el monte con el escenario arriba y las luces de Bilbao detrás ===== */
+    .monte { position: fixed; left: 0; bottom: 0; width: 100%; height: 22vh; min-height: 8rem; z-index: 0; pointer-events: none; }
+    .monte .luces circle { fill: #ffc46b; }
+    .monte .foco-escenario { animation: parpadeo 3s ease-in-out infinite alternate; }
+    .monte .foco-escenario:nth-of-type(2) { animation-delay: -1.5s; }
+    @keyframes parpadeo { from { opacity: .35; } to { opacity: .9; } }
+    @media (prefers-reduced-motion: reduce) { .monte .foco-escenario { animation: none; opacity: .6; } }
     a { color: var(--rosa); }
     h1, h2, h3 { font-family: var(--letra-titulo); line-height: 1.1; margin: 0; }
 
@@ -190,6 +198,31 @@
   </style>
 </head>
 <body>
+  <svg class="monte" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <!-- Bilbao al fondo, en el valle -->
+    <path d="M0 150 C200 122 380 142 560 126 S900 112 1100 132 S1350 120 1440 136 V200 H0Z" fill="#1f1640"/>
+    <g class="luces" opacity=".85">
+      <circle cx="60" cy="168" r="1.4"/><circle cx="96" cy="160" r="1.1"/><circle cx="132" cy="172" r="1.3"/>
+      <circle cx="170" cy="156" r="1"/><circle cx="214" cy="166" r="1.4"/><circle cx="250" cy="152" r="1.1"/>
+      <circle cx="292" cy="170" r="1.2"/><circle cx="330" cy="158" r="1.4"/><circle cx="371" cy="166" r="1"/>
+      <circle cx="410" cy="150" r="1.3"/><circle cx="452" cy="162" r="1.1"/><circle cx="498" cy="146" r="1.2"/>
+      <circle cx="540" cy="156" r="1"/><circle cx="1180" cy="150" r="1.2"/><circle cx="1228" cy="160" r="1"/>
+      <circle cx="1270" cy="146" r="1.3"/><circle cx="1320" cy="156" r="1.1"/><circle cx="1372" cy="150" r="1.2"/>
+      <circle cx="1410" cy="162" r="1"/>
+    </g>
+    <!-- Kobetamendi, con la hierba de la cima apenas iluminada -->
+    <path d="M0 200 V176 C250 170 520 112 820 90 C1000 78 1180 112 1440 162 V200Z" fill="#120d20"/>
+    <path d="M0 176 C250 170 520 112 820 90 C1000 78 1180 112 1440 162" fill="none" stroke="#3ddc97" stroke-opacity=".4" stroke-width="1.5"/>
+    <!-- El escenario en lo alto -->
+    <g fill="#0b0814" stroke="#2e2547" stroke-width="1">
+      <rect x="872" y="60" width="86" height="24"/>
+      <polygon points="862,60 968,60 956,51 874,51"/>
+      <rect x="866" y="47" width="4" height="37"/><rect x="960" y="47" width="4" height="37"/>
+    </g>
+    <circle class="foco-escenario" cx="890" cy="56" r="2.2" fill="#22d3ee"/>
+    <circle class="foco-escenario" cx="940" cy="56" r="2.2" fill="#ff2e88"/>
+    <rect x="876" y="76" width="78" height="2" fill="#ff8a00" opacity=".6"/>
+  </svg>
   <header>
     <div class="barra">
       <a class="logo" href="/">
@@ -202,7 +235,7 @@
   <main>
     {% block contenido %}{% endblock %}
   </main>
-  <footer>SOINU Festival · Venta oficial de entradas</footer>
+  <footer>SOINU Festival · Kobetamendi, Bilbao · Venta oficial de entradas</footer>
   <script>
     // Los formularios con data-confirmar (dar de baja) preguntan antes de enviarse
     document.addEventListener("submit", (e) => {
