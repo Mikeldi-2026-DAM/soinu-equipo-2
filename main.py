@@ -17,6 +17,12 @@ DB_PATH = "soinu.db"
 LETRAS = "TRWAGMYFPDXBNJZSQVHLCKE"
 ADMIN_PASS = "SOINU2026"
 
+CUPONES_DESCUENTO = {
+    "SOINU10": 0.10,
+    "BILBAO2026": 0.15,
+    "ESTUDIANTE20": 0.20,
+}
+
 ENTRADAS_BASE = [
     {
         "id": 1,
@@ -506,14 +512,21 @@ def procesar_compra(
     entrada_id: int,
     cantidad: int = Form(...),
     nombre_comprador: str = Form(...),
-    correo: str = Form(...)
+    correo: str = Form(...),
+    cupon: str = Form("")
 ):
     sesion = obtener_sesion(request)
     entrada = buscar_entrada(entrada_id)
     if not entrada:
         raise HTTPException(status_code=404, detail="Entrada no encontrada")
 
-    form_data = {"cantidad": cantidad, "nombre_comprador": nombre_comprador, "correo": correo}
+    cupon_limpio = cupon.strip().upper()
+    form_data = {
+        "cantidad": cantidad,
+        "nombre_comprador": nombre_comprador,
+        "correo": correo,
+        "cupon": cupon_limpio
+    }
 
     error = None
     if not nombre_comprador.strip():
@@ -524,6 +537,8 @@ def procesar_compra(
         error = f"Puedes comprar entre 1 y {entrada['max_por_compra']} entradas de este tipo."
     elif entrada["plazas_libres"] < cantidad:
         error = f"Solo quedan {entrada['plazas_libres']} plazas disponibles."
+    elif cupon_limpio and cupon_limpio not in CUPONES_DESCUENTO:
+        error = f"El código promocional '{cupon_limpio}' no es válido o ha caducado."
 
     if error:
         return templates.TemplateResponse(
@@ -533,7 +548,10 @@ def procesar_compra(
         )
 
     codigo = generar_localizador()
-    total = calcular_total(entrada["precio"], cantidad)
+    total_base = calcular_total(entrada["precio"], cantidad)
+    descuento = CUPONES_DESCUENTO.get(cupon_limpio, 0.0)
+    total = round(total_base * (1 - descuento), 2)
+    nombre_registro = f"{entrada['nombre']} (Cupón {cupon_limpio} -{int(descuento * 100)}%)" if descuento > 0 else entrada["nombre"]
     fecha = datetime.now().isoformat(timespec="seconds")
 
     with conectar() as conn:
@@ -544,7 +562,7 @@ def procesar_compra(
         cur = conn.execute(
             """INSERT INTO compras (codigo, tipo_articulo, entrada_id, tipo_nombre, cantidad, total, fecha, nombre_comprador, correo)
                VALUES (?, 'entrada', ?, ?, ?, ?, ?, ?, ?)""",
-            (codigo, entrada["id"], entrada["nombre"], cantidad, total, fecha, nombre_comprador.strip(), correo.strip().lower())
+            (codigo, entrada["id"], nombre_registro, cantidad, total, fecha, nombre_comprador.strip(), correo.strip().lower())
         )
         compra_id = cur.lastrowid
 

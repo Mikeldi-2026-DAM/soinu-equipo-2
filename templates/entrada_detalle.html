@@ -99,7 +99,7 @@
                 </text>
 
                 <!-- ESCENARIO PRINCIPAL -->
-                <path d="M 285 40 L 615 40 L 590 130 L 485 130 L 485 188 L 415 188 L 415 130 L 310 130 Z"
+                <path d="M 285 45 L 615 45 L 590 135 L 485 135 L 485 188 L 415 188 L 415 130 L 310 130 Z"
                       fill="url(#gradStageDetail)" stroke="#5eead4" stroke-width="2"/>
                 <text x="450" y="90" text-anchor="middle" fill="#ffffff" font-family="Syne, sans-serif" font-weight="800" font-size="18" letter-spacing="3">
                     ESCENARIO PRINCIPAL
@@ -131,11 +131,23 @@
             <input type="email" id="correo" name="correo" required placeholder="ejemplo@correo.com"
                    value="{{ form_data.correo or '' }}">
 
+            <label for="cupon">Código promocional (opcional)</label>
+            <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+                <input type="text" id="cupon" name="cupon" placeholder="Ej. SOINU10 o BILBAO2026"
+                       style="flex: 1; min-width: 200px; text-transform: uppercase;"
+                       value="{{ form_data.cupon or '' }}">
+                <button type="button" id="btn-aplicar-cupon" class="btn btn-secondary">Aplicar cupón</button>
+            </div>
+            <small id="estado-cupon" style="display: block; margin-top: 0.4rem; color: var(--text-muted);" aria-live="polite">
+                Cupones activos: <code>SOINU10</code> (-10%), <code>BILBAO2026</code> (-15%), <code>ESTUDIANTE20</code> (-20%).
+            </small>
+
             <div style="margin-top: 1.5rem; padding: 1rem; border-radius: 12px; background: rgba(13, 148, 136, 0.1); border: 1px solid var(--primary);">
                 <strong>Total a pagar: </strong>
                 <span id="precio-dinamico" data-precio="{{ entrada.precio }}" style="font-size: 1.35rem; font-weight: 800; color: var(--primary);" aria-live="polite">
                     {{ "%.2f"|format(entrada.precio * (form_data.cantidad or 1)) }} €
                 </span>
+                <span id="etiqueta-ahorro" style="display: none; margin-left: 0.65rem; font-size: 0.85rem; font-weight: 700; color: #059669;"></span>
             </div>
 
             <div class="btn-group">
@@ -146,14 +158,54 @@
     </div>
 
     <script>
+        const CUPONES = {
+            "SOINU10": 0.10,
+            "BILBAO2026": 0.15,
+            "ESTUDIANTE20": 0.20
+        };
+
         const inputCant = document.getElementById("cantidad");
+        const inputCupon = document.getElementById("cupon");
+        const btnCupon = document.getElementById("btn-aplicar-cupon");
+        const estadoCupon = document.getElementById("estado-cupon");
         const spanPrecio = document.getElementById("precio-dinamico");
+        const etiquetaAhorro = document.getElementById("etiqueta-ahorro");
         const precioUnitario = Number(spanPrecio.dataset.precio);
 
-        inputCant.addEventListener("input", () => {
+        function recalcularTotal() {
             const cant = Math.max(1, parseInt(inputCant.value) || 1);
-            spanPrecio.textContent = (cant * precioUnitario).toFixed(2) + " €";
-        });
+            const subtotal = cant * precioUnitario;
+            const codigo = inputCupon.value.trim().toUpperCase();
+            const dto = CUPONES[codigo] || 0;
+
+            if (codigo === "") {
+                estadoCupon.textContent = "Cupones activos: SOINU10 (-10%), BILBAO2026 (-15%), ESTUDIANTE20 (-20%).";
+                estadoCupon.style.color = "var(--text-muted)";
+                etiquetaAhorro.style.display = "none";
+                spanPrecio.textContent = subtotal.toFixed(2) + " €";
+                return;
+            }
+
+            if (dto > 0) {
+                const final = subtotal * (1 - dto);
+                const ahorro = subtotal - final;
+                estadoCupon.textContent = `✔ Cupón ${codigo} aplicado (${Math.round(dto * 100)}% de descuento)`;
+                estadoCupon.style.color = "#0b6e62";
+                etiquetaAhorro.textContent = `(Ahorras ${ahorro.toFixed(2)} €)`;
+                etiquetaAhorro.style.display = "inline";
+                spanPrecio.textContent = final.toFixed(2) + " €";
+            } else {
+                estadoCupon.textContent = `✘ El código "${codigo}" no es válido.`;
+                estadoCupon.style.color = "#b42318";
+                etiquetaAhorro.style.display = "none";
+                spanPrecio.textContent = subtotal.toFixed(2) + " €";
+            }
+        }
+
+        inputCant.addEventListener("input", recalcularTotal);
+        btnCupon.addEventListener("click", recalcularTotal);
+        inputCupon.addEventListener("blur", recalcularTotal);
+        recalcularTotal();
     </script>
     {% else %}
         <div class="error-box" role="alert">Lo sentimos, este tipo de entrada está agotado.</div>
