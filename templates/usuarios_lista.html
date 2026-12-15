@@ -37,19 +37,38 @@
         <span style="font-size: 0.82rem; color: var(--text-muted);">Usuarios verificados en SQLite</span>
     </div>
 </section>
+
+<!-- DESGLOSE VISUAL DE OCUPACIÓN POR ANILLO -->
+<section class="card" style="margin-bottom: 1.75rem;">
+    <h3 style="margin: 0 0 1rem 0; font-size: 1.2rem;">Ocupación del Estadio por Modalidad y Anillo</h3>
+    <div style="display: grid; gap: 0.9rem;">
+        {% for item in stats.desglose_entradas %}
+        <div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 0.3rem;">
+                <span><strong>{{ item.nombre }}</strong> <span style="color: var(--text-muted);">({{ item.zona }})</span></span>
+                <span><strong>{{ item.vendidas }} / {{ item.totales }}</strong> ({{ item.porcentaje }}%)</span>
+            </div>
+            <div style="width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden;">
+                <div style="width: {{ item.porcentaje }}%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); border-radius: 999px;"></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
 {% endif %}
 
 <div class="card">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
         <div>
             <span class="badge-zona" style="margin-bottom: 0.35rem;">PANEL ADMIN · SQLITE</span>
-            <h2 style="margin: 0;">Usuarios Registrados y Exportación</h2>
+            <h2 style="margin: 0;">Usuarios Registrados y Operaciones</h2>
         </div>
         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <a href="/puerta" class="btn btn-secondary">🛂 Control Acceso Puerta</a>
             <a href="/admin/exportar-csv" class="btn btn-secondary">📥 Exportar Ventas (CSV)</a>
-            <a href="/usuarios/nuevo" class="btn">+ Registrar Nuevo Usuario</a>
+            <a href="/usuarios/nuevo" class="btn">+ Registrar Usuario</a>
             <form action="/admin/salir" method="post" style="margin: 0;">
-                <button type="submit" class="btn btn-secondary">🔒 Bloquear Admin</button>
+                <button type="submit" class="btn btn-secondary">🔒 Bloquear</button>
             </form>
         </div>
     </div>
