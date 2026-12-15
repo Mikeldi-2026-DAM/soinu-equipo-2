@@ -12,24 +12,25 @@
   <style>
     /* ===== Colores y tipografía de SOINU: si cambian, se cambian solo aquí ===== */
     :root {
-      /* Anochecer en el monte: cielo azul noche, atardecer sobre el mar, hierba y luces de la ciudad */
-      --noche: #081420;          /* fondo: cielo de noche */
-      --noche-2: #0e2030;        /* tarjetas */
-      --noche-3: #132a3b;        /* campos de formulario */
-      --linea: #244257;
-      --tinta: #f1f6f4;
-      --suave: #a3bcc4;
-      --rosa: #ff7a59;           /* coral del atardecer (color principal) */
-      --naranja: #ffc15e;        /* ámbar de las luces de la ciudad */
-      --violeta: #4cc38a;        /* verde de la hierba */
-      --cian: #6cc4e8;           /* azul del cielo y el mar */
-      --verde: #4cd08f;
-      --error: #ff5c7a;
+      /* De día en el monte: cielo claro, hierba, la ciudad abajo y un coral de festival */
+      --noche: #f3f6f4;          /* fondo */
+      --noche-2: rgba(255, 255, 255, .82);   /* tarjetas, un poco transparentes */
+      --noche-3: #ffffff;        /* campos de formulario */
+      --linea: rgba(18, 44, 58, .14);
+      --tinta: #11222c;
+      --suave: #4a5e68;
+      --rosa: #d9482a;           /* coral (color principal) */
+      --naranja: #e8930c;        /* ámbar */
+      --violeta: #23915a;        /* verde de la hierba */
+      --cian: #1f7bab;           /* azul del cielo */
+      --verde: #1d8150;
+      --error: #c42347;
       --degradado: linear-gradient(100deg, var(--rosa), var(--naranja));
       --degradado-frio: linear-gradient(100deg, var(--violeta), var(--cian));
       --letra-titulo: "Unbounded", "Arial Black", system-ui, sans-serif;
       --letra-texto: "Inter", system-ui, sans-serif;
       --radio: 1.2rem;
+      --alto-cabecera: 4rem;
     }
 
     * { box-sizing: border-box; }
@@ -37,39 +38,24 @@
       margin: 0; min-height: 100vh; display: flex; flex-direction: column;
       color: var(--tinta); font: 16px/1.55 var(--letra-texto);
       background:
-        radial-gradient(80rem 26rem at 70% 100%, rgba(255, 122, 89, .28), transparent 70%),
-        linear-gradient(180deg, #06101a 0%, #0a1a28 45%, #142739 68%, #2b3040 84%, #4f3f3e 100%);
+        linear-gradient(90deg, rgba(243, 246, 244, .93) 0%, rgba(243, 246, 244, .8) 42%, rgba(243, 246, 244, .3) 75%, rgba(243, 246, 244, .15) 100%),
+        url("/static/fondo.jpg") center 65% / cover no-repeat,
+        linear-gradient(180deg, #b9daf0 0%, #e4eff2 55%, #b7d4a8 100%);
       background-attachment: fixed;
     }
-    body > main, body > footer { position: relative; z-index: 1; }
-
-    /* ===== Dos focos de escenario, quietos y suaves ===== */
-    body::before, body::after {
-      content: ""; position: fixed; top: -5vh; z-index: 0; pointer-events: none;
-      width: 28vw; min-width: 14rem; height: 95vh; transform-origin: 50% 0;
-      clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); filter: blur(8px);
+    @media (max-width: 900px) {
+      body { background-image: linear-gradient(rgba(243, 246, 244, .86), rgba(243, 246, 244, .86)), url("/static/fondo.jpg"), linear-gradient(180deg, #b9daf0, #b7d4a8); }
     }
-    body::before { left: 4vw; transform: rotate(-16deg); background: linear-gradient(180deg, rgba(108, 196, 232, .12), transparent 75%); }
-    body::after { right: 4vw; transform: rotate(16deg); background: linear-gradient(180deg, rgba(255, 214, 160, .11), transparent 75%); }
-
-    /* ===== El paisaje de fondo: el monte con el escenario arriba y las luces de la ciudad detrás ===== */
-    .monte { position: fixed; left: 0; bottom: 0; width: 100%; height: 32vh; min-height: 11rem; z-index: 0; pointer-events: none; }
-    .monte .luces circle { fill: var(--naranja); }
-    .estrellas { position: fixed; inset: 0 0 auto; height: 55vh; width: 100%; z-index: 0; pointer-events: none; opacity: .7; }
-    .monte .foco-escenario { animation: parpadeo 3s ease-in-out infinite alternate; }
-    .monte .foco-escenario:nth-of-type(2) { animation-delay: -1.5s; }
-    @keyframes parpadeo { from { opacity: .35; } to { opacity: .9; } }
-    @media (prefers-reduced-motion: reduce) { .monte .foco-escenario { animation: none; opacity: .6; } }
     a { color: var(--rosa); }
     h1, h2, h3 { font-family: var(--letra-titulo); line-height: 1.1; margin: 0; }
 
     /* ===== Cabecera ===== */
     header {
       position: sticky; top: 0; z-index: 10;
-      background: rgba(8, 20, 32, .75); backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--linea);
     }
-    .barra { max-width: 70rem; margin: 0 auto; padding: .9rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .barra { max-width: 70rem; margin: 0 auto; min-height: var(--alto-cabecera); padding: 0 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
     .logo { display: flex; align-items: center; gap: .6rem; text-decoration: none; color: var(--tinta); }
     .logo b { font-family: var(--letra-titulo); font-weight: 900; font-size: 1.4rem; letter-spacing: .12em; }
     .logo i { font-style: normal; background: var(--degradado); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -88,34 +74,41 @@
 
     /* ===== Portada ===== */
     .hero { text-align: center; padding: 3rem 0 2.5rem; }
-    .hero .antetitulo { display: inline-block; font-weight: 700; letter-spacing: .25em; text-transform: uppercase; font-size: .8rem; color: var(--cian); border: 1px solid var(--linea); border-radius: 99px; padding: .35rem .9rem; }
-    .hero h1 { font-size: clamp(3rem, 12vw, 7.5rem); font-weight: 900; letter-spacing: .06em; margin: 1rem 0 .5rem; filter: drop-shadow(0 0 2.5rem rgba(255, 122, 89, .35)); background: var(--degradado); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero .antetitulo { background: rgba(255, 255, 255, .6); display: inline-block; font-weight: 700; letter-spacing: .25em; text-transform: uppercase; font-size: .8rem; color: var(--cian); border: 1px solid var(--linea); border-radius: 99px; padding: .35rem .9rem; }
+    .hero h1 { font-size: clamp(3rem, 12vw, 7.5rem); font-weight: 900; letter-spacing: .06em; margin: 1rem 0 .5rem; filter: drop-shadow(0 0 2.5rem rgba(217, 72, 42, .18)); background: var(--degradado); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .hero p { color: var(--suave); font-size: 1.15rem; max-width: 34rem; margin: 0 auto; }
 
     /* ===== Portada a dos columnas: el reclamo a la izquierda y las entradas a la derecha ===== */
-    .portada { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3.5rem; align-items: start; padding: 2.5rem 0 1rem; }
-    .reclamo .antetitulo { display: inline-block; font-weight: 700; letter-spacing: .25em; text-transform: uppercase; font-size: .78rem; color: var(--cian); border: 1px solid var(--linea); border-radius: 99px; padding: .35rem .9rem; background: rgba(8, 20, 32, .4); }
-    .reclamo h1 { font-size: clamp(3.2rem, 8vw, 6.2rem); font-weight: 900; letter-spacing: .06em; margin: 1.1rem 0 .4rem; filter: drop-shadow(0 0 2.5rem rgba(255, 122, 89, .35)); background: var(--degradado); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .pagina-portada main { max-width: none; padding: 0; }
+    .portada {
+      display: grid; grid-template-columns: minmax(0, 1fr) min(31rem, 42vw); align-items: stretch;
+      min-height: calc(100vh - var(--alto-cabecera));
+    }
+    /* El texto empieza alineado con el logo de la cabecera */
+    .reclamo { padding: 3rem 3.5rem 3rem max(1.25rem, calc((100vw - 70rem) / 2 + 1.25rem)); align-self: center; max-width: 52rem; }
+    .reclamo .antetitulo { display: inline-block; font-weight: 700; letter-spacing: .25em; text-transform: uppercase; font-size: .78rem; color: var(--cian); border: 1px solid var(--linea); border-radius: 99px; padding: .35rem .9rem; background: rgba(255, 255, 255, .6); }
+    .reclamo h1 { font-size: clamp(3.2rem, 8vw, 6.2rem); font-weight: 900; letter-spacing: .06em; margin: 1.1rem 0 .4rem; filter: drop-shadow(0 0 2.5rem rgba(217, 72, 42, .18)); background: var(--degradado); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .reclamo .lema { font-family: var(--letra-titulo); font-weight: 700; font-size: clamp(1.25rem, 2.6vw, 1.7rem); line-height: 1.25; margin: 0 0 1rem; }
     .reclamo .entradilla { color: var(--suave); font-size: 1.08rem; margin: 0 0 1.75rem; max-width: 34rem; }
     .motivos { list-style: none; padding: 0; margin: 0 0 1.75rem; display: grid; gap: 1rem; }
     .motivos li { display: grid; grid-template-columns: .75rem 1fr; gap: .9rem; align-items: baseline; }
-    .motivos li::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--rosa); box-shadow: 0 0 .8rem var(--rosa); }
-    .motivos li:nth-child(2)::before { background: var(--naranja); box-shadow: 0 0 .8rem var(--naranja); }
-    .motivos li:nth-child(3)::before { background: var(--violeta); box-shadow: 0 0 .8rem var(--violeta); }
-    .motivos li:nth-child(4)::before { background: var(--cian); box-shadow: 0 0 .8rem var(--cian); }
+    .motivos li::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--rosa); box-shadow: 0 0 0 .25rem rgba(217, 72, 42, .15); }
+    .motivos li:nth-child(2)::before { background: var(--naranja); box-shadow: 0 0 0 .25rem rgba(232, 147, 12, .15); }
+    .motivos li:nth-child(3)::before { background: var(--violeta); box-shadow: 0 0 0 .25rem rgba(35, 145, 90, .15); }
+    .motivos li:nth-child(4)::before { background: var(--cian); box-shadow: 0 0 0 .25rem rgba(31, 123, 171, .15); }
     .motivos b { display: block; }
     .motivos span { color: var(--suave); font-size: .95rem; }
     .reclamo .aviso { color: var(--suave); font-size: .9rem; margin: 0; }
-    .reclamo .aviso b { color: var(--naranja); }
+    .reclamo .aviso b { color: var(--rosa); }
 
-    /* Panel de entradas: semitransparente y mate (desenfoca el paisaje que hay detrás) */
+    /* Panel de entradas: semitransparente y mate (desenfoca la foto que hay detrás), pegado al borde derecho */
     .panel-entradas {
-      position: sticky; top: 5.5rem; scroll-margin-top: 5.5rem;
-      background: rgba(14, 32, 48, .42); border: 1px solid rgba(255, 255, 255, .09); border-radius: var(--radio);
-      -webkit-backdrop-filter: blur(18px) saturate(115%); backdrop-filter: blur(18px) saturate(115%);
-      box-shadow: 0 1.5rem 3rem -1.5rem rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .06);
-      padding: 1.6rem 1.6rem .6rem;
+      position: sticky; top: var(--alto-cabecera); scroll-margin-top: var(--alto-cabecera);
+      max-height: calc(100vh - var(--alto-cabecera)); overflow-y: auto;
+      background: rgba(255, 255, 255, .55); border-left: 1px solid rgba(255, 255, 255, .7);
+      -webkit-backdrop-filter: blur(22px) saturate(120%); backdrop-filter: blur(22px) saturate(120%);
+      box-shadow: -1.5rem 0 3rem -2rem rgba(18, 44, 58, .35);
+      padding: 2.25rem 2rem 1rem;
     }
     .panel-entradas h2 { font-size: 1.4rem; }
     .panel-entradas .nota { color: var(--suave); font-size: .9rem; margin: .35rem 0 .6rem; }
@@ -137,8 +130,9 @@
     .opcion .precio { font-size: 1.7rem; line-height: 1; }
     .opcion.agotada .etiqueta-agotada { font-size: .7rem; }
     @media (max-width: 900px) {
-      .portada { grid-template-columns: 1fr; gap: 2.5rem; padding-top: 1.5rem; }
-      .panel-entradas { position: static; }
+      .portada { grid-template-columns: 1fr; min-height: 0; }
+      .reclamo { padding: 2rem 1.25rem; }
+      .panel-entradas { position: static; max-height: none; border-left: 0; border-top: 1px solid rgba(255, 255, 255, .7); padding: 1.75rem 1.25rem .75rem; }
     }
     @media (max-width: 420px) {
       .opcion { grid-template-columns: 1fr; }
@@ -152,7 +146,7 @@
     .plazas { font-size: .85rem; color: var(--suave); }
     .medidor { height: 6px; border-radius: 3px; background: var(--linea); overflow: hidden; margin-top: .3rem; }
     .medidor span { display: block; height: 100%; background: var(--color, var(--degradado)); border-radius: 3px; }
-    .pocas { color: var(--naranja); font-weight: 700; }
+    .pocas { color: var(--rosa); font-weight: 700; }
 
     .agotada { opacity: .55; }
     .agotada:hover { box-shadow: none; border-color: var(--linea); }
@@ -168,7 +162,7 @@
     .boton.secundario { background: transparent; border: 1px solid var(--linea); box-shadow: none; color: var(--tinta); }
 
     /* ===== Cajas, detalle y formularios ===== */
-    .caja { background: var(--noche-2); border: 1px solid var(--linea); border-radius: var(--radio); padding: 1.75rem; }
+    .caja { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 1rem 2rem -1.5rem rgba(18, 44, 58, .3); background: var(--noche-2); border: 1px solid var(--linea); border-radius: var(--radio); padding: 1.75rem; }
     .dos-columnas { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; align-items: start; }
     @media (max-width: 760px) { .dos-columnas { grid-template-columns: 1fr; } .menu { display: none; } }
     .titulo-pagina { font-size: clamp(2rem, 6vw, 3.2rem); margin-bottom: 1rem; }
@@ -186,7 +180,7 @@
     input:focus, select:focus { outline: 2px solid var(--rosa); outline-offset: 1px; border-color: transparent; }
     option:disabled { color: var(--suave); }
     form button { margin-top: 1.5rem; width: 100%; }
-    .error { color: var(--error); background: rgba(255, 107, 107, .1); border: 1px solid rgba(255, 107, 107, .4); border-radius: .7rem; padding: .8rem 1rem; }
+    .error { color: var(--error); background: rgba(196, 35, 71, .07); border: 1px solid rgba(196, 35, 71, .35); border-radius: .7rem; padding: .8rem 1rem; }
 
     /* ===== Confirmación con forma de entrada ===== */
     .ticket { max-width: 46rem; position: relative; display: grid; grid-template-columns: 1fr auto; background: var(--noche-2); border: 1px solid var(--linea); border-radius: var(--radio); overflow: hidden; }
@@ -206,7 +200,7 @@
     .tabla th { text-align: left; color: var(--suave); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
     .tabla th, .tabla td { padding: .75rem .9rem; border-bottom: 1px solid var(--linea); }
     .tabla tbody tr:last-child td { border-bottom: 0; }
-    .tabla tbody tr:hover { background: rgba(255, 255, 255, .03); }
+    .tabla tbody tr:hover { background: rgba(18, 44, 58, .04); }
     .tabla a { color: var(--tinta); font-weight: 700; text-decoration: none; }
     .tabla a:hover { color: var(--rosa); }
     .tabla .acciones { text-align: right; white-space: nowrap; }
@@ -218,59 +212,14 @@
     .boton.secundario.pequeno { color: var(--tinta); }
     form.en-linea { display: inline; }
     .en-linea button { width: auto; margin: 0; }
-    .boton.peligro, button.peligro { background: transparent; color: var(--error); border: 1px solid rgba(255, 92, 122, .5); box-shadow: none; }
-    .boton.peligro:hover, button.peligro:hover { background: rgba(255, 92, 122, .12); filter: none; }
+    .boton.peligro, button.peligro { background: transparent; color: var(--error); border: 1px solid rgba(196, 35, 71, .45); box-shadow: none; }
+    .boton.peligro:hover, button.peligro:hover { background: rgba(196, 35, 71, .08); filter: none; }
 
-    footer { border-top: 1px solid var(--linea); color: var(--suave); text-align: center; padding: 1.5rem; font-size: .9rem; }
+    footer { background: rgba(255, 255, 255, .6); border-top: 1px solid var(--linea); color: var(--suave); text-align: center; padding: 1.5rem; font-size: .9rem; }
 
   </style>
 </head>
-<body>
-  <svg class="estrellas" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true" fill="#f1f6f4">
-    <circle cx="90" cy="60" r="1"/><circle cx="210" cy="150" r=".8"/><circle cx="330" cy="40" r="1.2"/><circle cx="470" cy="110" r=".8"/>
-    <circle cx="600" cy="30" r="1"/><circle cx="760" cy="90" r=".7"/><circle cx="880" cy="20" r="1.1"/><circle cx="1010" cy="140" r=".8"/>
-    <circle cx="1130" cy="50" r="1"/><circle cx="1250" cy="120" r=".9"/><circle cx="1370" cy="35" r="1.2"/><circle cx="40" cy="210" r=".7"/>
-    <circle cx="560" cy="200" r=".7"/><circle cx="1180" cy="230" r=".7"/><circle cx="1410" cy="190" r=".8"/>
-  </svg>
-  <svg class="monte" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="hierba" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#17402f"/>
-        <stop offset="1" stop-color="#08161a"/>
-      </linearGradient>
-      <linearGradient id="mar" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#3a4a5c"/>
-        <stop offset="1" stop-color="#0d2132"/>
-      </linearGradient>
-    </defs>
-    <!-- El mar a un lado, con el reflejo del atardecer -->
-    <rect x="0" y="132" width="700" height="68" fill="url(#mar)"/>
-    <path d="M0 132.5 H700" stroke="#ff7a59" stroke-opacity=".55" stroke-width="1"/>
-    <g stroke="#ffc15e" stroke-opacity=".35" stroke-width="1">
-      <path d="M150 140 h40"/><path d="M230 146 h28"/><path d="M120 152 h22"/><path d="M300 141 h34"/><path d="M200 158 h18"/>
-    </g>
-    <!-- La ciudad al otro lado, en el valle -->
-    <path d="M560 150 C700 122 900 130 1060 118 S1320 108 1440 124 V200 H560Z" fill="#132436"/>
-    <g class="luces" opacity=".9">
-      <circle cx="1040" cy="132" r="1.3"/><circle cx="1080" cy="126" r="1"/><circle cx="1120" cy="138" r="1.2"/>
-      <circle cx="1160" cy="124" r="1.4"/><circle cx="1196" cy="134" r="1"/><circle cx="1232" cy="120" r="1.2"/>
-      <circle cx="1270" cy="130" r="1.3"/><circle cx="1306" cy="118" r="1"/><circle cx="1340" cy="128" r="1.4"/>
-      <circle cx="1376" cy="122" r="1.1"/><circle cx="1412" cy="132" r="1.2"/><circle cx="1100" cy="146" r="1"/>
-      <circle cx="1214" cy="148" r="1.1"/><circle cx="1290" cy="144" r="1"/><circle cx="1360" cy="142" r="1.2"/>
-    </g>
-    <!-- El monte, con la hierba de la cima iluminada por el escenario -->
-    <path d="M0 200 V176 C250 170 520 112 820 90 C1000 78 1180 112 1440 162 V200Z" fill="url(#hierba)"/>
-    <path d="M0 176 C250 170 520 112 820 90 C1000 78 1180 112 1440 162" fill="none" stroke="#4cc38a" stroke-opacity=".55" stroke-width="1.5"/>
-    <!-- El escenario en lo alto -->
-    <g fill="#081420" stroke="#244257" stroke-width="1">
-      <rect x="872" y="60" width="86" height="24"/>
-      <polygon points="862,60 968,60 956,51 874,51"/>
-      <rect x="866" y="47" width="4" height="37"/><rect x="960" y="47" width="4" height="37"/>
-    </g>
-    <circle class="foco-escenario" cx="890" cy="56" r="2.2" fill="#6cc4e8"/>
-    <circle class="foco-escenario" cx="940" cy="56" r="2.2" fill="#ff7a59"/>
-    <rect x="876" y="76" width="78" height="2" fill="#ffc15e" opacity=".7"/>
-  </svg>
+<body class="{% block clase_body %}{% endblock %}">
   <header>
     <div class="barra">
       <a class="logo" href="/">

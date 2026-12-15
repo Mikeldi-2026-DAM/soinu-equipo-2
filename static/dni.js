@@ -67,11 +67,11 @@ function prepararCampo(campo) {
     if (validarDocumento(valor)) {
       campo.setCustomValidity("")
       aviso.textContent = "✔ Documento válido"
-      aviso.style.color = "#3ddc97"   // verde de SOINU (el fondo es oscuro)
+      aviso.style.color = "#1d8150"   // verde de SOINU
     } else {
       campo.setCustomValidity("El DNI o NIE no es válido: revisa las cifras y la letra")
       aviso.textContent = "✘ DNI o NIE no válido"
-      aviso.style.color = "#ff6b6b"   // rojo de SOINU
+      aviso.style.color = "#c42347"   // rojo de SOINU
     }
   }
 
