@@ -38,7 +38,7 @@
       margin: 0; min-height: 100vh; display: flex; flex-direction: column;
       color: var(--tinta); font: 16px/1.55 var(--letra-texto);
       background:
-        linear-gradient(90deg, rgba(243, 246, 244, .94) 0%, rgba(243, 246, 244, .9) 46%, rgba(243, 246, 244, .4) 68%, rgba(243, 246, 244, .12) 100%),
+        linear-gradient(90deg, rgba(243, 246, 244, .78) 0%, rgba(243, 246, 244, .7) 48%, rgba(243, 246, 244, .25) 66%, rgba(243, 246, 244, 0) 82%),
         url("/static/fondo.jpg") center 65% / cover no-repeat,
         linear-gradient(180deg, #b9daf0 0%, #e4eff2 55%, #b7d4a8 100%);
       background-attachment: fixed;
@@ -101,6 +101,8 @@
     .motivos span { color: var(--suave); font-size: .95rem; }
     .reclamo .aviso { color: var(--suave); font-size: .9rem; margin: 0; }
     .reclamo .aviso b { color: var(--rosa); }
+    /* Un halo claro detrás de las letras: se leen sobre la foto con un velo más ligero */
+    .reclamo .lema, .reclamo .entradilla, .motivos, .reclamo .aviso { text-shadow: 0 0 .9rem rgba(255, 255, 255, .9), 0 0 .25rem rgba(255, 255, 255, .8); }
 
     /* Panel de entradas: semitransparente y mate (desenfoca la foto que hay detrás), pegado al borde derecho */
     .panel-entradas {
