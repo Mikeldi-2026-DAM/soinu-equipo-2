@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Entradas · SOINU{% endblock %}
+
+{% block content %}
+<h2>Entradas disponibles</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+    {% for entrada in entradas %}
+    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+            <h3>{{ entrada.nombre }}</h3>
+            <p style="font-size: 1.4rem; font-weight: bold; color: var(--color-primary);">
+                {{ "%.2f"|format(entrada.precio) }} €
+            </p>
+            <p style="color: var(--color-muted); font-size: 0.9rem;">{{ entrada.descripcion }}</p>
+        </div>
+        <div style="margin-top: 1rem;">
+            {% if entrada.plazas_libres > 0 %}
+                <p><strong>Plazas libres:</strong> {{ entrada.plazas_libres }} / {{ entrada.plazas_totales }}</p>
+                <a href="/entradas/{{ entrada.id }}" class="btn">Seleccionar</a>
+            {% else %}
+                <p><span class="badge-agotada">Agotada</span></p>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
