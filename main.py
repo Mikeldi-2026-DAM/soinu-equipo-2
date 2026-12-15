@@ -5,6 +5,7 @@ from threading import Lock
 
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
@@ -12,6 +13,7 @@ from db import conectar, crear_tablas
 
 app = FastAPI(title="Entradas SOINU")
 templates = Jinja2Templates(directory="templates")
+app.mount("/static", StaticFiles(directory="static"), name="static")   # dni.js y lo que venga
 crear_tablas()
 
 
