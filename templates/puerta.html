@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Control de Acceso en Puerta · SOINU Staff{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 620px; margin: 1.5rem auto; border-top: 6px solid var(--primary);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+        <span class="badge-zona" style="margin-bottom: 0;">🛂 STAFF · CONTROL DE ACCESO</span>
+        <a href="/usuarios" style="font-size: 0.85rem; color: var(--primary-dark); font-weight: 700; text-decoration: none;">← Volver al Panel Admin</a>
+    </div>
+
+    <h1 style="margin: 0.5rem 0 0.25rem 0; font-size: 1.85rem;">Validación de Localizadores</h1>
+    <p style="color: var(--text-muted); margin-top: 0;">
+        Introduce o escanea el código localizador del asistente para verificar su anillo y registrar el acceso al recinto.
+    </p>
+
+    <form action="/puerta" method="post" style="margin-top: 1.25rem;">
+        <label for="codigo" style="margin-top: 0;">Código localizador</label>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <input type="text" id="codigo" name="codigo" required autofocus
+                   placeholder="SOINU-XXXXXX"
+                   value="{{ codigo_buscado or '' }}"
+                   style="flex: 1; min-width: 220px; text-transform: uppercase; font-weight: 700; letter-spacing: 2px;">
+            <button type="submit" class="btn">Validar pase →</button>
+        </div>
+    </form>
+
+    {% if resultado %}
+        {% if resultado.estado == 'valido' %}
+            <div style="margin-top: 1.75rem; padding: 1.5rem; border-radius: 16px; background: #ecfdf5; border: 2px solid #059669; color: #065f46;" role="status" aria-live="polite">
+                <strong style="font-size: 1.35rem; display: block; margin-bottom: 0.4rem;">✔ PASE VÁLIDO · ACCESO AUTORIZADO</strong>
+                <p style="margin: 0.25rem 0;"><strong>Titular:</strong> {{ resultado.compra.nombre_comprador }} ({{ resultado.compra.correo }})</p>
+                <p style="margin: 0.25rem 0;"><strong>Modalidad:</strong> {{ resultado.compra.tipo_nombre }} (×{{ resultado.compra.cantidad }})</p>
+                <p style="margin: 0.25rem 0;"><strong>Localizador:</strong> <code>{{ resultado.compra.codigo }}</code> · Registrado ahora mismo</p>
+            </div>
+        {% elif resultado.estado == 'ya_usado' %}
+            <div style="margin-top: 1.75rem; padding: 1.5rem; border-radius: 16px; background: #fffbeb; border: 2px solid #d97706; color: #92400e;" role="alert" aria-live="assertive">
+                <strong style="font-size: 1.3rem; display: block; margin-bottom: 0.4rem;">⚠ ATENCIÓN · PASE YA VALIDADO ANTERIORMENTE</strong>
+                <p style="margin: 0.25rem 0;">El localizador <code>{{ resultado.compra.codigo }}</code> a nombre de <strong>{{ resultado.compra.nombre_comprador }}</strong> ya registró su entrada previamente.</p>
+            </div>
+        {% else %}
+            <div class="error-box" style="margin-top: 1.75rem;" role="alert" aria-live="assertive">
+                <strong>✘ LOCALIZADOR NO ENCONTRADO</strong><br>
+                No existe ninguna compra activa con el código <code>{{ codigo_buscado }}</code>.
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

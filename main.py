@@ -211,9 +211,14 @@ def inicializar_bd():
                 total REAL NOT NULL,
                 fecha TEXT NOT NULL,
                 nombre_comprador TEXT NOT NULL,
-                correo TEXT NOT NULL
+                correo TEXT NOT NULL,
+                validada INTEGER NOT NULL DEFAULT 0
             )
         """)
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(compras)").fetchall()]
+        if "validada" not in cols:
+            conn.execute("ALTER TABLE compras ADD COLUMN validada INTEGER NOT NULL DEFAULT 0")
+
         for e in ENTRADAS_BASE:
             conn.execute(
                 "INSERT OR IGNORE INTO stock_catalogo (item_id, disponible) VALUES (?, ?)",
@@ -325,9 +330,21 @@ def obtener_estadisticas_admin():
     plazas_ocupadas = sum(e["plazas_totales"] - e["plazas_libres"] for e in entradas)
     porcentaje_ocupacion = round((plazas_ocupadas / plazas_totales) * 100, 1) if plazas_totales else 0.0
 
+    desglose_entradas = []
+    for e in entradas:
+        vendidas = e["plazas_totales"] - e["plazas_libres"]
+        pct = round((vendidas / e["plazas_totales"]) * 100, 1) if e["plazas_totales"] else 0.0
+        desglose_entradas.append({
+            "nombre": e["nombre"],
+            "zona": e["zona"],
+            "vendidas": vendidas,
+            "totales": e["plazas_totales"],
+            "porcentaje": pct,
+        })
+
     with conectar() as conn:
         resumen = conn.execute(
-            "SELECT COUNT(*) AS pedidos, COALESCE(SUM(total), 0) AS recaudacion, COALESCE(SUM(cantidad), 0) AS unidades FROM compras"
+            "SELECT COUNT(*) AS pedidos, COALESCE(SUM(total), 0) AS recaudacion FROM compras"
         ).fetchone()
         entradas_vendidas = conn.execute(
             "SELECT COALESCE(SUM(cantidad), 0) AS total FROM compras WHERE tipo_articulo = 'entrada'"
@@ -340,6 +357,7 @@ def obtener_estadisticas_admin():
         "ocupacion_pct": porcentaje_ocupacion,
         "plazas_ocupadas": plazas_ocupadas,
         "plazas_totales": plazas_totales,
+        "desglose_entradas": desglose_entradas,
     }
 
 # --- API JSON ---
@@ -719,6 +737,36 @@ def anular_compra(compra_id: int):
         conn.execute("DELETE FROM compras WHERE id = ?", (compra_id,))
     return RedirectResponse(url="/compras", status_code=303)
 
+# --- CONTROL DE ACCESO EN PUERTA (STAFF SCANNER) ---
+@app.get("/puerta", response_class=HTMLResponse)
+def pantalla_puerta(request: Request):
+    sesion = obtener_sesion(request)
+    if not es_admin(request):
+        return templates.TemplateResponse(request, "admin_login.html", {"sesion": sesion, "error": None}, status_code=403)
+    return templates.TemplateResponse(request, "puerta.html", {"sesion": sesion, "resultado": None, "codigo_buscado": ""})
+
+@app.post("/puerta", response_class=HTMLResponse)
+def validar_puerta(request: Request, codigo: str = Form(...)):
+    sesion = obtener_sesion(request)
+    if not es_admin(request):
+        return templates.TemplateResponse(request, "admin_login.html", {"sesion": sesion, "error": None}, status_code=403)
+
+    codigo_limpio = codigo.strip().upper()
+    with conectar() as conn:
+        compra = conn.execute("SELECT * FROM compras WHERE codigo = ?", (codigo_limpio,)).fetchone()
+        if not compra:
+            resultado = {"estado": "no_encontrado"}
+        elif compra["validada"] == 1:
+            resultado = {"estado": "ya_usado", "compra": dict(compra)}
+        else:
+            conn.execute("UPDATE compras SET validada = 1 WHERE id = ?", (compra["id"],))
+            resultado = {"estado": "valido", "compra": dict(compra)}
+
+    return templates.TemplateResponse(
+        request, "puerta.html",
+        {"sesion": sesion, "resultado": resultado, "codigo_buscado": codigo_limpio}
+    )
+
 # --- ACCESO ZONA ADMINISTRACIÓN Y EXPORTACIÓN CSV ---
 @app.post("/admin/login", response_class=HTMLResponse)
 def admin_login(request: Request, clave: str = Form(...)):
@@ -750,7 +798,7 @@ def exportar_compras_csv(request: Request):
     buffer = io.StringIO()
     buffer.write("\ufeff")
     writer = csv.writer(buffer, delimiter=";")
-    writer.writerow(["ID", "Localizador", "Tipo", "Concepto", "Cantidad", "Total (EUR)", "Fecha", "Titular", "Correo"])
+    writer.writerow(["ID", "Localizador", "Tipo", "Concepto", "Cantidad", "Total (EUR)", "Fecha", "Titular", "Correo", "Validada"])
     for c in filas:
         writer.writerow([
             c["id"],
@@ -761,7 +809,8 @@ def exportar_compras_csv(request: Request):
             f"{c['total']:.2f}",
             c["fecha"],
             c["nombre_comprador"],
-            c["correo"]
+            c["correo"],
+            "SI" if c["validada"] else "NO"
         ])
 
     buffer.seek(0)
