@@ -136,3 +136,7 @@ compras siguen en memoria. Para probar documentos en el formulario: en la consol
 `generarNIE()`.
 
 Para una prueba rápida sin navegador: `python main.py`.
+
+## Créditos
+
+Foto de fondo (`static/fondo.jpg`): [Sannicolasdeugarte](https://commons.wikimedia.org/wiki/File:Vista_de_Bilbao_desde_el_monte_Kobetas..JPG), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.es), de Wikimedia Commons (versión de 1920 px de ancho). El crédito sale también en el pie de todas las páginas.

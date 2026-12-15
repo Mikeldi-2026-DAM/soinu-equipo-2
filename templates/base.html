@@ -38,7 +38,7 @@
       margin: 0; min-height: 100vh; display: flex; flex-direction: column;
       color: var(--tinta); font: 16px/1.55 var(--letra-texto);
       background:
-        linear-gradient(90deg, rgba(243, 246, 244, .93) 0%, rgba(243, 246, 244, .8) 42%, rgba(243, 246, 244, .3) 75%, rgba(243, 246, 244, .15) 100%),
+        linear-gradient(90deg, rgba(243, 246, 244, .94) 0%, rgba(243, 246, 244, .9) 46%, rgba(243, 246, 244, .4) 68%, rgba(243, 246, 244, .12) 100%),
         url("/static/fondo.jpg") center 65% / cover no-repeat,
         linear-gradient(180deg, #b9daf0 0%, #e4eff2 55%, #b7d4a8 100%);
       background-attachment: fixed;
@@ -215,6 +215,8 @@
     .boton.peligro, button.peligro { background: transparent; color: var(--error); border: 1px solid rgba(196, 35, 71, .45); box-shadow: none; }
     .boton.peligro:hover, button.peligro:hover { background: rgba(196, 35, 71, .08); filter: none; }
 
+    footer .credito { display: block; margin-top: .35rem; font-size: .75rem; }
+    footer .credito a { color: inherit; }
     footer { background: rgba(255, 255, 255, .6); border-top: 1px solid var(--linea); color: var(--suave); text-align: center; padding: 1.5rem; font-size: .9rem; }
 
   </style>
@@ -232,7 +234,12 @@
   <main>
     {% block contenido %}{% endblock %}
   </main>
-  <footer>SOINU Festival · Venta oficial de entradas</footer>
+  <footer>
+    SOINU Festival · Venta oficial de entradas
+    <small class="credito">Foto de fondo:
+      <a href="https://commons.wikimedia.org/wiki/File:Vista_de_Bilbao_desde_el_monte_Kobetas..JPG">Sannicolasdeugarte</a>,
+      <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es">CC BY-SA 3.0</a></small>
+  </footer>
   <script>
     // Los formularios con data-confirmar (dar de baja) preguntan antes de enviarse
     document.addEventListener("submit", (e) => {
