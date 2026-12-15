@@ -102,6 +102,7 @@
             color: #f8fafc;
             padding: 0.45rem 2rem;
             display: flex;
+            flex-wrap: wrap;
             justify-content: flex-end;
             align-items: center;
             gap: 0.75rem;
@@ -477,6 +478,9 @@
         <button type="button" id="btn-texto" class="a11y-btn" aria-pressed="false">
             A+ Texto grande
         </button>
+        <button type="button" id="btn-voz" class="a11y-btn" aria-pressed="false">
+            🔊 Escuchar página
+        </button>
     </div>
 
     <header>
@@ -538,6 +542,7 @@
         const htmlEl = document.documentElement;
         const btnContraste = document.getElementById("btn-contraste");
         const btnTexto = document.getElementById("btn-texto");
+        const btnVoz = document.getElementById("btn-voz");
 
         function aplicarPreferencias() {
             const contraste = localStorage.getItem("soinu_contraste") === "1";
@@ -561,6 +566,37 @@
             localStorage.setItem("soinu_texto_grande", activo ? "1" : "0");
             btnTexto.setAttribute("aria-pressed", activo);
         });
+
+        function resetearBotonVoz() {
+            btnVoz.setAttribute("aria-pressed", "false");
+            btnVoz.textContent = "🔊 Escuchar página";
+        }
+
+        if ("speechSynthesis" in window) {
+            btnVoz.addEventListener("click", () => {
+                if (window.speechSynthesis.speaking) {
+                    window.speechSynthesis.cancel();
+                    resetearBotonVoz();
+                    return;
+                }
+                const contenido = document.getElementById("contenido-principal");
+                const texto = (contenido ? contenido.innerText : document.body.innerText).replace(/\s+/g, " ").trim();
+                const locucion = new SpeechSynthesisUtterance(texto);
+                locucion.lang = "es-ES";
+                locucion.rate = 1.0;
+
+                locucion.onend = resetearBotonVoz;
+                locucion.onerror = resetearBotonVoz;
+
+                btnVoz.setAttribute("aria-pressed", "true");
+                btnVoz.textContent = "⏹ Detener lectura";
+                window.speechSynthesis.speak(locucion);
+            });
+
+            window.addEventListener("beforeunload", () => window.speechSynthesis.cancel());
+        } else {
+            btnVoz.style.display = "none";
+        }
 
         aplicarPreferencias();
     </script>
