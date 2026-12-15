@@ -46,6 +46,17 @@
     @media (max-width: 900px) {
       body { background-image: linear-gradient(rgba(243, 246, 244, .86), rgba(243, 246, 244, .86)), url("/static/fondo.jpg?v=2"), linear-gradient(180deg, #b9daf0, #b7d4a8); }
     }
+    /* Portada: la foto se ve casi tal cual; solo una sombra suave a la izquierda, donde va el texto (blanco) */
+    body.pagina-portada {
+      background:
+        linear-gradient(90deg, rgba(8, 16, 22, .62) 0%, rgba(8, 16, 22, .5) 38%, rgba(8, 16, 22, .18) 60%, rgba(8, 16, 22, 0) 76%),
+        url("/static/fondo.jpg?v=2") 0% 38% / max(125vw, 196vh) auto no-repeat,
+        #2b2a2e;
+      background-attachment: fixed;
+    }
+    @media (max-width: 900px) {
+      body.pagina-portada { background: linear-gradient(rgba(8, 16, 22, .58), rgba(8, 16, 22, .58)), url("/static/fondo.jpg?v=2") 40% center / cover no-repeat fixed, #2b2a2e; }
+    }
     a { color: var(--rosa); }
     h1, h2, h3 { font-family: var(--letra-titulo); line-height: 1.1; margin: 0; }
 
@@ -81,7 +92,7 @@
     /* ===== Portada a dos columnas: el reclamo a la izquierda y las entradas a la derecha ===== */
     .pagina-portada main { max-width: none; padding: 0; }
     .portada {
-      display: grid; grid-template-columns: minmax(0, 1fr) min(31rem, 42vw); align-items: stretch;
+      display: grid; grid-template-columns: minmax(0, 1fr) min(34rem, 44vw); align-items: stretch;
       min-height: calc(100vh - var(--alto-cabecera));
     }
     /* El texto empieza alineado con el logo de la cabecera */
@@ -100,45 +111,55 @@
     .motivos b { display: block; }
     .motivos span { color: var(--suave); font-size: .95rem; }
     .reclamo .aviso { color: var(--suave); font-size: .9rem; margin: 0; }
-    .reclamo .aviso b { color: var(--rosa); }
+    .reclamo .aviso b { color: #ff8a65; }
+    .reclamo { color: #fff; }
+    .reclamo h1 { background-image: linear-gradient(100deg, #ff6a3d, #ffb02e); }
+    .reclamo .entradilla { color: rgba(255, 255, 255, .9); }
+    .motivos span { color: rgba(255, 255, 255, .84); }
+    .reclamo .aviso { color: rgba(255, 255, 255, .88); }
     /* Difuminado de verdad detrás del texto: la foto se desenfoca poco a poco y se apaga hacia la derecha */
     .portada { overflow-x: clip; }   /* el difuminado no se sale por los lados */
     .reclamo { position: relative; isolation: isolate; align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
     .reclamo::before {
       content: ""; position: absolute; inset: 0 -6rem 0 0; z-index: -1; pointer-events: none;
-      -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+      -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
       -webkit-mask-image: linear-gradient(90deg, #000 55%, transparent 100%); mask-image: linear-gradient(90deg, #000 55%, transparent 100%);
     }
-    /* Un halo claro detrás de las letras: se leen sobre la foto con un velo más ligero */
-    .reclamo .lema, .reclamo .entradilla, .motivos, .reclamo .aviso { text-shadow: 0 0 .9rem rgba(255, 255, 255, .9), 0 0 .25rem rgba(255, 255, 255, .8); }
+    /* Sombra oscura detrás de las letras blancas: se leen sobre cualquier zona de la foto */
+    .reclamo .lema, .reclamo .entradilla, .motivos, .reclamo .aviso { text-shadow: 0 1px 2px rgba(0, 0, 0, .6), 0 0 1.2rem rgba(0, 0, 0, .45); }
+    .reclamo h1 { filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .35)); }
 
     /* Panel de entradas: semitransparente y mate (desenfoca la foto que hay detrás), pegado al borde derecho */
     .panel-entradas {
       position: sticky; top: var(--alto-cabecera); scroll-margin-top: var(--alto-cabecera);
       max-height: calc(100vh - var(--alto-cabecera)); overflow-y: auto;
-      background: rgba(255, 255, 255, .55); border-left: 1px solid rgba(255, 255, 255, .7);
+      background: rgba(255, 255, 255, .6); border-left: 1px solid rgba(255, 255, 255, .7);
       -webkit-backdrop-filter: blur(22px) saturate(120%); backdrop-filter: blur(22px) saturate(120%);
       box-shadow: -1.5rem 0 3rem -2rem rgba(18, 44, 58, .35);
       padding: 2.25rem 2rem 1rem;
     }
-    .panel-entradas h2 { font-size: 1.4rem; }
-    .panel-entradas .nota { color: var(--suave); font-size: .9rem; margin: .35rem 0 .6rem; }
-    .opciones { list-style: none; padding: 0; margin: 0; }
+    .panel-entradas h2 { font-size: 1.6rem; }
+    .panel-entradas .nota { color: var(--suave); font-size: .95rem; margin: .35rem 0 1rem; }
+    /* Cada tipo de entrada es una tarjeta propia, con su franja de color a la izquierda */
+    .opciones { list-style: none; padding: 0; margin: 0; display: grid; gap: .85rem; }
     .opcion {
       --color: var(--rosa);
-      position: relative; display: grid; grid-template-columns: 1fr auto; gap: .2rem 1.25rem; align-items: center;
-      padding: 1.1rem 0 1.1rem 1rem; border-top: 1px dashed var(--linea);
+      position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr auto; gap: .2rem 1.25rem; align-items: center;
+      padding: 1.2rem 1.25rem 1.2rem 1.6rem; border-radius: .95rem;
+      background: rgba(255, 255, 255, .86); border: 1px solid rgba(18, 44, 58, .08);
+      box-shadow: 0 .6rem 1.4rem -.9rem rgba(18, 44, 58, .45);
     }
-    .opcion::before { content: ""; position: absolute; left: 0; top: 1.1rem; bottom: 1.1rem; width: 3px; border-radius: 2px; background: var(--color); }
+    .opcion::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--color); }
     .opcion:nth-child(4n+2) { --color: var(--naranja); }
     .opcion:nth-child(4n+3) { --color: var(--violeta); }
     .opcion:nth-child(4n+4) { --color: var(--cian); }
-    .opcion h3 { font-size: 1.05rem; }
-    .opcion p { margin: .15rem 0 .5rem; color: var(--suave); font-size: .9rem; }
-    .opcion .plazas { font-size: .8rem; }
-    .opcion .medidor { height: 4px; max-width: 14rem; }
-    .opcion .compra { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; }
-    .opcion .precio { font-size: 1.7rem; line-height: 1; }
+    .opcion h3 { font-size: 1.25rem; }
+    .opcion p { margin: .2rem 0 .55rem; color: var(--suave); font-size: 1rem; }
+    .opcion .plazas { font-size: .85rem; }
+    .opcion .medidor { height: 5px; max-width: 15rem; }
+    .opcion .compra { display: flex; flex-direction: column; align-items: flex-end; gap: .6rem; }
+    .opcion .precio { font-size: 2.2rem; line-height: 1; }
+    .opcion .boton.pequeno { padding: .6rem 1.25rem; font-size: .95rem; }
     .opcion.agotada .etiqueta-agotada { font-size: .7rem; }
     @media (max-width: 900px) {
       .portada { grid-template-columns: 1fr; min-height: 0; }
@@ -163,7 +184,18 @@
       .pagina-portada .motivos { gap: clamp(.4rem, 1.5vh, 1rem); margin-bottom: clamp(.75rem, 2.4vh, 1.75rem); }
       .pagina-portada .motivos span { font-size: clamp(.82rem, 1.7vh, .95rem); line-height: 1.45; }
       .pagina-portada .panel-entradas { position: static; max-height: none; padding-top: clamp(1rem, 3.5vh, 2.25rem); }
-      .pagina-portada .opcion { padding-top: clamp(.6rem, 1.7vh, 1.1rem); padding-bottom: clamp(.6rem, 1.7vh, 1.1rem); }
+      /* Las tarjetas de entradas encogen con el alto de la ventana para que las cuatro quepan sin scroll */
+      .pagina-portada .panel-entradas { padding-bottom: clamp(.5rem, 2vh, 1rem); }
+      .pagina-portada .panel-entradas h2 { font-size: clamp(1.3rem, 3vh, 1.6rem); }
+      .pagina-portada .panel-entradas .nota { margin-bottom: clamp(.5rem, 1.6vh, 1rem); }
+      .pagina-portada .opciones { gap: clamp(.45rem, 1.3vh, .85rem); }
+      .pagina-portada .opcion { padding-top: clamp(.5rem, 1.7vh, 1.2rem); padding-bottom: clamp(.5rem, 1.7vh, 1.2rem); }
+      .pagina-portada .opcion h3 { font-size: clamp(1.08rem, 2.5vh, 1.25rem); }
+      .pagina-portada .opcion p { font-size: clamp(.88rem, 1.9vh, 1rem); line-height: 1.4; margin: .1rem 0 clamp(.3rem, .9vh, .55rem); }
+      .pagina-portada .opcion .plazas { font-size: clamp(.78rem, 1.6vh, .85rem); }
+      .pagina-portada .opcion .compra { gap: clamp(.35rem, 1vh, .6rem); }
+      .pagina-portada .opcion .precio { font-size: clamp(1.7rem, 4vh, 2.2rem); }
+      .pagina-portada .opcion .boton.pequeno { padding: clamp(.4rem, 1.1vh, .6rem) 1.2rem; }
       .pagina-portada footer { padding: .55rem 1rem; font-size: .8rem; }
       .pagina-portada footer .credito { display: inline; margin: 0 0 0 .5rem; }
       .pagina-portada footer .credito::before { content: "· "; }
