@@ -49,13 +49,14 @@
     /* Portada: la foto se ve casi tal cual; solo una sombra suave a la izquierda, donde va el texto (blanco) */
     body.pagina-portada {
       background:
-        linear-gradient(90deg, rgba(8, 16, 22, .62) 0%, rgba(8, 16, 22, .5) 38%, rgba(8, 16, 22, .18) 60%, rgba(8, 16, 22, 0) 76%),
+        linear-gradient(90deg, rgba(8, 16, 22, .4) 0%, rgba(8, 16, 22, .3) 38%, rgba(8, 16, 22, .08) 58%, rgba(8, 16, 22, 0) 72%),
+        linear-gradient(rgba(255, 236, 214, .14), rgba(255, 236, 214, .14)),   /* un velo cálido muy leve que aclara toda la foto */
         url("/static/fondo.jpg?v=2") 0% 38% / max(125vw, 196vh) auto no-repeat,
         #2b2a2e;
       background-attachment: fixed;
     }
     @media (max-width: 900px) {
-      body.pagina-portada { background: linear-gradient(rgba(8, 16, 22, .58), rgba(8, 16, 22, .58)), url("/static/fondo.jpg?v=2") 40% center / cover no-repeat fixed, #2b2a2e; }
+      body.pagina-portada { background: linear-gradient(rgba(8, 16, 22, .45), rgba(8, 16, 22, .45)), url("/static/fondo.jpg?v=2") 40% center / cover no-repeat fixed, #2b2a2e; }
     }
     a { color: var(--rosa); }
     h1, h2, h3 { font-family: var(--letra-titulo); line-height: 1.1; margin: 0; }
@@ -126,7 +127,7 @@
       -webkit-mask-image: linear-gradient(90deg, #000 55%, transparent 100%); mask-image: linear-gradient(90deg, #000 55%, transparent 100%);
     }
     /* Sombra oscura detrás de las letras blancas: se leen sobre cualquier zona de la foto */
-    .reclamo .lema, .reclamo .entradilla, .motivos, .reclamo .aviso { text-shadow: 0 1px 2px rgba(0, 0, 0, .6), 0 0 1.2rem rgba(0, 0, 0, .45); }
+    .reclamo .lema, .reclamo .entradilla, .motivos, .reclamo .aviso { text-shadow: 0 1px 2px rgba(0, 0, 0, .7), 0 0 1rem rgba(0, 0, 0, .55); }
     .reclamo h1 { filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .35)); }
 
     /* Panel de entradas: semitransparente y mate (desenfoca la foto que hay detrás), pegado al borde derecho */
