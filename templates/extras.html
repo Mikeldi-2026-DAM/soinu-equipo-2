@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Bebidas, Merch y Extras · SOINU Festival 2026{% endblock %}
+
+{% block content %}
+<style>
+    .extras-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.75rem;
+    }
+    .extra-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        margin-bottom: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+    .extra-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--primary);
+        box-shadow: 0 16px 36px rgba(13, 148, 136, 0.14);
+    }
+    .card-media {
+        width: 100%;
+        height: 200px;
+        background: linear-gradient(135deg, #0d9488, #7c3aed);
+        overflow: hidden;
+    }
+    .card-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.4s ease;
+    }
+    .extra-card:hover .card-media img {
+        transform: scale(1.06);
+    }
+    .card-body {
+        padding: 1.5rem 1.75rem 1.75rem 1.75rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        flex: 1;
+    }
+    .aforo-meter {
+        width: 100%;
+        height: 10px;
+        border-radius: 999px;
+        overflow: hidden;
+        margin: 0.6rem 0 1.25rem 0;
+        border: none;
+        background: #e2e8f0;
+    }
+    .aforo-meter::-webkit-progress-bar { background: #e2e8f0; border-radius: 999px; }
+    .aforo-meter::-webkit-progress-value { background: linear-gradient(90deg, #0d9488, #7c3aed); border-radius: 999px; }
+    .aforo-meter::-moz-progress-bar { background: linear-gradient(90deg, #0d9488, #7c3aed); border-radius: 999px; }
+</style>
+
+<section class="card" style="background: linear-gradient(135deg, #f5f3ff 0%, #ecfdf5 100%); border-color: #ddd6fe;">
+    <span class="badge-zona">PREVENTA ONLINE · SIN COLAS EN BARRA</span>
+    <h1 style="margin: 0.35rem 0; font-size: clamp(1.8rem, 4vw, 2.5rem);">Bebidas, Merch & Servicios</h1>
+    <p style="color: var(--text-muted); max-width: 660px; margin: 0;">
+        Adelántate y reserva tus packs de consumiciones, camisetas oficiales o consignas con cargador. Recibirás un código localizador para recogerlo directo en el recinto.
+    </p>
+</section>
+
+<div class="extras-grid">
+    {% for item in extras %}
+    <article class="card extra-card">
+        <div class="card-media">
+            <img src="{{ item.imagen }}" alt="Fotografía de {{ item.nombre }}" loading="lazy"
+                 onerror="this.style.display='none'">
+        </div>
+
+        <div class="card-body">
+            <div>
+                <span class="badge-zona">{{ item.categoria }}</span>
+                <h2 style="margin: 0.35rem 0; font-size: 1.35rem;">{{ item.nombre }}</h2>
+                <p class="precio-display" style="font-size: 2rem; font-weight: 800; color: var(--primary); margin: 0.6rem 0;">
+                    {{ "%.2f"|format(item.precio) }} €
+                </p>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">
+                    {{ item.descripcion }}
+                </p>
+            </div>
+
+            <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color);">
+                {% if item.stock_libre > 0 %}
+                    <div style="display: flex; justify-content: space-between; font-size: 0.88rem;">
+                        <span><strong>Stock disponible</strong></span>
+                        <span>{{ item.stock_libre }} / {{ item.stock_total }} uds.</span>
+                    </div>
+                    <progress class="aforo-meter" value="{{ item.stock_libre }}" max="{{ item.stock_total }}" aria-label="Unidades disponibles: {{ item.stock_libre }} de {{ item.stock_total }}"></progress>
+                    <a href="/extras/{{ item.id }}" class="btn" style="width: 100%;">
+                        Reservar ahora →
+                    </a>
+                {% else %}
+                    <span class="badge-agotada" role="status">Agotado</span>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% endblock %}

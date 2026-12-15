@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ extra.nombre if extra else "Producto no encontrado" }} · SOINU{% endblock %}
+
+{% block content %}
+{% if not extra %}
+    <div class="error-box" role="alert">
+        <h2>Producto no encontrado</h2>
+        <p>{{ error }}</p>
+    </div>
+    <a href="/extras" class="btn">Volver a Bebidas y Merch</a>
+{% else %}
+    <div class="card">
+        <span class="badge-zona">{{ extra.categoria }}</span>
+        <h2 style="margin-top: 0.4rem;">{{ extra.nombre }}</h2>
+        <p>{{ extra.descripcion }}</p>
+        <p><strong>Precio unitario:</strong> <span style="font-size: 1.4rem; color: var(--primary); font-weight: 800;">{{ "%.2f"|format(extra.precio) }} €</span></p>
+        <p><strong>Unidades disponibles:</strong> {{ extra.stock_libre }} (Máximo {{ extra.max_por_compra }} por reserva)</p>
+    </div>
+
+    {% if extra.stock_libre > 0 %}
+    <div class="card">
+        <h3>Completa tu reserva</h3>
+        {% if error %}
+            <div class="error-box" role="alert" aria-live="assertive">{{ error }}</div>
+        {% endif %}
+
+        <form action="/extras/{{ extra.id }}/comprar" method="post">
+            <label for="cantidad">Cantidad (1 - {{ extra.max_por_compra }})</label>
+            <input type="number" id="cantidad" name="cantidad" min="1" max="{{ extra.max_por_compra }}" required
+                   value="{{ form_data.cantidad or 1 }}">
+
+            {% if extra.id in [104, 105] %}
+                <label for="detalle_opcion">Selecciona tu talla</label>
+                <select id="detalle_opcion" name="detalle_opcion" required>
+                    <option value="Talla S">Talla S (Unisex)</option>
+                    <option value="Talla M" selected>Talla M (Unisex)</option>
+                    <option value="Talla L">Talla L (Unisex)</option>
+                    <option value="Talla XL">Talla XL (Unisex)</option>
+                </select>
+            {% elif extra.id == 102 %}
+                <label for="detalle_opcion">Elige el contenido del cubo</label>
+                <select id="detalle_opcion" name="detalle_opcion" required>
+                    <option value="6 Cervezas Keler / Estrella">6 Cervezas bien frías + Hielo</option>
+                    <option value="6 Kalimotxos de la casa">6 Kalimotxos preparados + Hielo</option>
+                    <option value="Mix 3 Cervezas + 3 Kalimotxos">Mix 3 Cervezas + 3 Kalimotxos</option>
+                </select>
+            {% else %}
+                <input type="hidden" name="detalle_opcion" value="">
+            {% endif %}
+
+            <label for="nombre_comprador">Nombre y apellidos del titular (para recoger en barra/stand)</label>
+            <input type="text" id="nombre_comprador" name="nombre_comprador" required placeholder="Ej. Mikel Agirre"
+                   value="{{ form_data.nombre_comprador or '' }}">
+
+            <label for="correo">Correo electrónico (donde recibirás tu código QR de recogida)</label>
+            <input type="email" id="correo" name="correo" required placeholder="ejemplo@correo.com"
+                   value="{{ form_data.correo or '' }}">
+
+            <div style="margin-top: 1.5rem; padding: 1rem; border-radius: 12px; background: rgba(13, 148, 136, 0.1); border: 1px solid var(--primary);">
+                <strong>Total a pagar: </strong>
+                <span id="precio-dinamico" data-precio="{{ extra.precio }}" style="font-size: 1.35rem; font-weight: 800; color: var(--primary);" aria-live="polite">
+                    {{ "%.2f"|format(extra.precio * (form_data.cantidad or 1)) }} €
+                </span>
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" class="btn">Confirmar reserva</button>
+                <a href="/extras" class="btn btn-secondary">Volver atrás</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const inputCant = document.getElementById("cantidad");
+        const spanPrecio = document.getElementById("precio-dinamico");
+        const precioUnitario = Number(spanPrecio.dataset.precio);
+
+        inputCant.addEventListener("input", () => {
+            const cant = Math.max(1, parseInt(inputCant.value) || 1);
+            spanPrecio.textContent = (cant * precioUnitario).toFixed(2) + " €";
+        });
+    </script>
+    {% else %}
+        <div class="error-box" role="alert">Lo sentimos, este producto está agotado.</div>
+        <a href="/extras" class="btn">Volver a Bebidas y Merch</a>
+    {% endif %}
+{% endif %}
+{% endblock %}

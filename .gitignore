@@ -1,5 +1,7 @@
-venv/
-.venv/
 __pycache__/
-*.db
+*.py[cod]
+.venv/
+venv/
+env/
+soinu.db
 .DS_Store

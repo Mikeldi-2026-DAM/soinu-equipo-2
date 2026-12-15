@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Acceso Administración · SOINU Festival{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 480px; margin: 2rem auto; text-align: center; border-top: 6px solid var(--secondary);">
+    <span class="badge-zona">ZONA RESTRINGIDA · ORGANIZACIÓN</span>
+    <h1 style="margin: 0.4rem 0; font-size: 1.75rem;">Panel de Administración</h1>
+    <p style="color: var(--text-muted); font-size: 0.95rem;">
+        El directorio completo de asistentes contiene datos personales protegidos (RGPD). Introduce la clave de organizador para desbloquearlo.
+    </p>
+
+    {% if error %}
+        <div class="error-box" role="alert" aria-live="assertive" style="text-align: left; margin-top: 1.25rem;">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form action="/admin/login" method="post" style="text-align: left;">
+        <label for="clave">Clave de administrador</label>
+<input type="password" id="clave" name="clave" required placeholder="••••••••" autofocus>
+        <div class="btn-group">
+            <button type="submit" class="btn" style="width: 100%;">Desbloquear directorio →</button>
+            <a href="/" class="btn btn-secondary" style="width: 100%;">Volver a la web pública</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

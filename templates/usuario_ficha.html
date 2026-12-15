@@ -1,21 +1,53 @@
 {% extends "base.html" %}
-{% block title %}{{ usuario.nombre }} {{ usuario.apellidos }} · SOINU{% endblock %}
+{% block title %}Mi Perfil · SOINU Festival{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h2>Ficha de usuario #{{ usuario.id }}</h2>
-    <p><strong>Nombre completo:</strong> {{ usuario.nombre }} {{ usuario.apellidos }}</p>
-    <p><strong>Correo electrónico:</strong> {{ usuario.correo }}</p>
-    <p><strong>DNI / NIE:</strong> {{ usuario.documento }}</p>
-    <p><strong>Fecha de alta:</strong> {{ usuario.fecha_alta }}</p>
+{% set es_mi_cuenta = (sesion and sesion.modo == 'usuario' and sesion.id == usuario.id) %}
 
-    <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem;">
-        <a href="/usuarios/{{ usuario.id }}/editar" class="btn">Editar datos</a>
-        <form action="/usuarios/{{ usuario.id }}/borrar" method="post" style="margin: 0;"
-              onsubmit="return confirm('¿Dar de baja definitivamente a este usuario?');">
-            <button type="submit" class="btn btn-danger">Dar de baja</button>
+<div class="card" style="max-width: 680px; margin: 0 auto;">
+    <span class="badge-zona">
+        {{ "CUENTA PERSONAL VERIFICADA" if es_mi_cuenta else "FICHA DE ASISTENTE #" ~ usuario.id }}
+    </span>
+    <h2 style="margin-top: 0.35rem; font-size: 1.75rem;">
+        {{ "Mi Perfil" if es_mi_cuenta else usuario.nombre ~ " " ~ usuario.apellidos }}
+    </h2>
+    <p style="color: var(--text-muted); margin-top: 0;">
+        Estos datos se utilizan para autocompletar tus reservas de entradas y consumiciones en el festival.
+    </p>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; padding: 1.25rem; border-radius: 14px; background: #f8fafc; border: 1px solid var(--border-color); margin: 1.25rem 0;">
+        <div>
+            <small style="color: var(--text-muted); display: block;">NOMBRE COMPLETO</small>
+            <strong>{{ usuario.nombre }} {{ usuario.apellidos }}</strong>
+        </div>
+        <div>
+            <small style="color: var(--text-muted); display: block;">CORREO ELECTRÓNICO</small>
+            <strong>{{ usuario.correo }}</strong>
+        </div>
+        <div>
+            <small style="color: var(--text-muted); display: block;">DOCUMENTO (DNI / NIE)</small>
+            <strong>{{ usuario.documento }}</strong>
+        </div>
+        <div>
+            <small style="color: var(--text-muted); display: block;">FECHA DE ALTA</small>
+            <strong>{{ usuario.fecha_alta }}</strong>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <a href="/usuarios/{{ usuario.id }}/editar" class="btn">Editar mis datos</a>
+        <a href="/compras" class="btn btn-secondary">Ver mis entradas</a>
+        <form action="/usuarios/{{ usuario.id }}/borrar" method="post" style="display:inline;"
+              onsubmit="return confirm('¿Seguro que quieres dar de baja esta cuenta de forma permanente?');">
+            <button type="submit" class="btn btn-danger">Eliminar cuenta</button>
         </form>
-        <a href="/usuarios" class="btn btn-secondary">Volver al listado</a>
+    </div>
+
+    <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">
+        <span>Almacenado en SQLite (<code>soinu.db</code>)</span>
+        <a href="/usuarios" style="color: var(--primary-dark); font-weight: 600; text-decoration: none;">
+            Panel Admin · Directorio de usuarios →
+        </a>
     </div>
 </div>
 {% endblock %}

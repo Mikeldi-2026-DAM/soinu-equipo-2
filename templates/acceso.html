@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}Acceso · SOINU Festival 2026{% endblock %}
+
+{% block content %}
+<style>
+    .acceso-container {
+        max-width: 640px;
+        margin: 0.5rem auto 2.5rem auto;
+    }
+    .logo-acceso {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 0.9rem auto;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #0d9488 0%, #7c3aed 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 24px rgba(13, 148, 136, 0.28);
+    }
+    html.alto-contraste .logo-acceso {
+        background: #ffe600;
+        box-shadow: none;
+    }
+    html.alto-contraste .logo-acceso svg path,
+    html.alto-contraste .logo-acceso svg circle {
+        stroke: #000000;
+    }
+    .opciones-secundarias {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+        gap: 1.25rem;
+        margin-top: 1.5rem;
+    }
+    .opcion-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        margin-bottom: 0;
+        padding: 1.5rem;
+    }
+    .opcion-invitado {
+        background: linear-gradient(135deg, #f5f3ff, #ecfdf5);
+        border-color: #ddd6fe;
+    }
+    html.alto-contraste .opcion-invitado {
+        background: #000000;
+        border-color: #ffffff;
+    }
+</style>
+
+{% set mostrar_login = (error_login is not none) %}
+
+<div class="acceso-container">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <div class="logo-acceso" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="4 2"/>
+                <path d="M6 12V10M9 15V9M12 17V7M15 15V9M18 12V10" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <span class="badge-zona">SOINU FESTIVAL 2026 · BILBAO</span>
+        <h1 id="titulo-acceso" style="font-size: clamp(1.9rem, 4vw, 2.6rem); margin: 0.4rem 0;">
+            {{ "Inicia sesión" if mostrar_login else "Crea tu cuenta" }}
+        </h1>
+        <p id="subtitulo-acceso" style="color: var(--text-muted); margin: 0;">
+            {% if mostrar_login %}
+                Introduce tu correo y tu DNI/NIE para acceder a tu perfil del festival.
+            {% else %}
+                Regístrate en segundos para gestionar tus abonos y autocompletar tus datos en taquilla.
+            {% endif %}
+        </p>
+    </div>
+
+    <!-- BLOQUE PRINCIPAL 1: REGISTRO -->
+    <div id="bloque-registro" class="card" style="margin-bottom: 0;" {% if mostrar_login %}hidden{% endif %}>
+        {% if error_registro %}
+            <div class="error-box" role="alert" aria-live="assertive">{{ error_registro }}</div>
+        {% endif %}
+
+        <form action="/acceso/registro" method="post">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                <div>
+                    <label for="reg_nombre" style="margin-top: 0;">Nombre</label>
+                    <input type="text" id="reg_nombre" name="nombre" required placeholder="Ej. Ane"
+                           value="{{ form_reg.nombre or '' }}">
+                </div>
+                <div>
+                    <label for="reg_apellidos" style="margin-top: 0;">Apellidos</label>
+                    <input type="text" id="reg_apellidos" name="apellidos" required placeholder="Ej. Etxebarria"
+                           value="{{ form_reg.apellidos or '' }}">
+                </div>
+            </div>
+
+            <label for="reg_correo">Correo electrónico</label>
+            <input type="email" id="reg_correo" name="correo" required placeholder="ane@correo.com"
+                   value="{{ form_reg.correo or '' }}">
+
+            <label for="reg_documento">DNI o NIE</label>
+            <input type="text" id="reg_documento" name="documento" data-dni required maxlength="9" placeholder="12345678Z"
+                   value="{{ form_reg.documento or '' }}">
+
+            <div class="btn-group">
+                <button type="submit" class="btn" style="width: 100%;">Registrarme y entrar →</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- BLOQUE PRINCIPAL 2: INICIAR SESIÓN (SE INTERCAMBIA CON REGISTRO) -->
+    <div id="bloque-login" class="card" style="margin-bottom: 0;" {% if not mostrar_login %}hidden{% endif %}>
+        {% if error_login %}
+            <div class="error-box" role="alert" aria-live="assertive">{{ error_login }}</div>
+        {% endif %}
+
+        <form action="/acceso/login" method="post">
+            <label for="login_correo" style="margin-top: 0;">Correo electrónico</label>
+            <input type="email" id="login_correo" name="correo" required placeholder="ejemplo@correo.com">
+
+            <label for="login_documento">DNI o NIE</label>
+            <input type="text" id="login_documento" name="documento" data-dni required maxlength="9" placeholder="12345678Z">
+
+            <div class="btn-group">
+                <button type="submit" class="btn" style="width: 100%;">Entrar en mi cuenta →</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- DOS OPCIONES INFERIORES -->
+    <div class="opciones-secundarias">
+        <!-- TARJETA QUE ALTERNA ENTRE IR A LOGIN O VOLVER A REGISTRO -->
+        <div class="card opcion-card">
+            <div>
+                <h2 id="titulo-cambio" style="margin: 0 0 0.4rem 0; font-size: 1.2rem;">
+                    {{ "¿Aún no tienes una cuenta?" if mostrar_login else "¿Ya tienes una cuenta?" }}
+                </h2>
+                <p id="texto-cambio" style="color: var(--text-muted); font-size: 0.92rem; margin: 0;">
+                    {% if mostrar_login %}
+                        Regístrate gratis en un momento y guarda tus datos.
+                    {% else %}
+                        Pues inicia sesión con tu correo y tu DNI/NIE.
+                    {% endif %}
+                </p>
+            </div>
+            <div style="margin-top: 1.25rem;">
+                <button type="button" id="btn-alternar-modo" class="btn btn-secondary" style="width: 100%;">
+                    {{ "Crear una cuenta" if mostrar_login else "Iniciar sesión" }}
+                </button>
+            </div>
+        </div>
+
+        <!-- OPCIÓN INVITADO -->
+        <div class="card opcion-card opcion-invitado">
+            <div>
+                <h2 style="margin: 0 0 0.4rem 0; font-size: 1.2rem;">¿Solo quieres ver y prefieres no registrarte?</h2>
+                <p style="color: var(--text-muted); font-size: 0.92rem; margin: 0;">
+                    Entra en modo invitado y explora las entradas libremente.
+                </p>
+            </div>
+            <form action="/acceso/invitado" method="post" style="margin-top: 1.25rem;">
+                <button type="submit" class="btn btn-secondary" style="width: 100%;">
+                    Entrar en modo invitado
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const bloqueRegistro = document.getElementById("bloque-registro");
+    const bloqueLogin = document.getElementById("bloque-login");
+    const btnAlternar = document.getElementById("btn-alternar-modo");
+    const tituloAcceso = document.getElementById("titulo-acceso");
+    const subtituloAcceso = document.getElementById("subtitulo-acceso");
+    const tituloCambio = document.getElementById("titulo-cambio");
+    const textoCambio = document.getElementById("texto-cambio");
+
+    btnAlternar.addEventListener("click", () => {
+        const viendoRegistro = !bloqueRegistro.hasAttribute("hidden");
+
+        if (viendoRegistro) {
+            // Ocultar registro y mostrar inicio de sesión
+            bloqueRegistro.setAttribute("hidden", "");
+            bloqueLogin.removeAttribute("hidden");
+            tituloAcceso.textContent = "Inicia sesión";
+            subtituloAcceso.textContent = "Introduce tu correo y tu DNI/NIE para acceder a tu perfil del festival.";
+            tituloCambio.textContent = "¿Aún no tienes una cuenta?";
+            textoCambio.textContent = "Regístrate gratis en un momento y guarda tus datos.";
+            btnAlternar.textContent = "Crear una cuenta";
+            document.getElementById("login_correo").focus();
+        } else {
+            // Ocultar inicio de sesión y mostrar registro
+            bloqueLogin.setAttribute("hidden", "");
+            bloqueRegistro.removeAttribute("hidden");
+            tituloAcceso.textContent = "Crea tu cuenta";
+            subtituloAcceso.textContent = "Regístrate en segundos para gestionar tus abonos y autocompletar tus datos en taquilla.";
+            tituloCambio.textContent = "¿Ya tienes una cuenta?";
+            textoCambio.textContent = "Pues inicia sesión con tu correo y tu DNI/NIE.";
+            btnAlternar.textContent = "Iniciar sesión";
+            document.getElementById("reg_nombre").focus();
+        }
+    });
+</script>
+{% endblock %}

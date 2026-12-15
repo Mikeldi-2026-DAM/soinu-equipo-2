@@ -1,27 +1,395 @@
 {% extends "base.html" %}
-{% block title %}Entradas · SOINU{% endblock %}
+{% block title %}Entradas Oficiales · SOINU Festival 2026{% endblock %}
 
 {% block content %}
-<h2>Entradas disponibles</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
-    {% for entrada in entradas %}
-    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
-        <div>
-            <h3>{{ entrada.nombre }}</h3>
-            <p style="font-size: 1.4rem; font-weight: bold; color: var(--color-primary);">
-                {{ "%.2f"|format(entrada.precio) }} €
-            </p>
-            <p style="color: var(--color-muted); font-size: 0.9rem;">{{ entrada.descripcion }}</p>
-        </div>
-        <div style="margin-top: 1rem;">
-            {% if entrada.plazas_libres > 0 %}
-                <p><strong>Plazas libres:</strong> {{ entrada.plazas_libres }} / {{ entrada.plazas_totales }}</p>
-                <a href="/entradas/{{ entrada.id }}" class="btn">Seleccionar</a>
-            {% else %}
-                <p><span class="badge-agotada">Agotada</span></p>
-            {% endif %}
-        </div>
+<style>
+    .hero-festival {
+        position: relative;
+        overflow: hidden;
+        border-radius: 24px;
+        padding: 3.5rem 2.5rem;
+        margin-bottom: 3rem;
+        background: linear-gradient(135deg, #ecfdf5 0%, #f5f3ff 55%, #fff1f2 100%);
+        border: 1px solid #cbd5e1;
+        box-shadow: 0 16px 36px rgba(15, 23, 42, 0.06);
+    }
+    html.alto-contraste .hero-festival {
+        background: #000000;
+        border: 2px solid #ffffff;
+    }
+    .hero-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #ffffff;
+        border: 1px solid #99f6e4;
+        color: #0f766e;
+        padding: 0.35rem 1rem;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 1.25rem;
+    }
+    html.alto-contraste .hero-pill {
+        background: #000000;
+        color: #ffe600;
+        border-color: #ffe600;
+    }
+    .hero-title {
+        font-size: clamp(2.2rem, 5vw, 3.6rem);
+        line-height: 1.08;
+        margin: 0 0 1rem 0;
+        color: #0f172a;
+    }
+    html.alto-contraste .hero-title {
+        color: #ffffff;
+    }
+    .lineup-strip {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(15, 23, 42, 0.12);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        align-items: center;
+        font-family: 'Syne', sans-serif;
+        font-size: 1.05rem;
+        color: #1e293b;
+    }
+    html.alto-contraste .lineup-strip {
+        color: #ffffff;
+        border-top-color: #ffffff;
+    }
+    .lineup-sep {
+        color: var(--primary);
+        font-weight: 800;
+    }
+
+    /* Estilos del mapa de estadio por anillos */
+    .stadium-section {
+        background: #0b1120;
+        color: #f8fafc;
+        border-color: #1e293b;
+        padding: 2rem;
+        margin-bottom: 2.5rem;
+    }
+    html.alto-contraste .stadium-section {
+        background: #000000;
+        border: 2px solid #ffffff;
+    }
+    .anillo-link path, .anillo-link rect {
+        transition: all 0.25s ease;
+        cursor: pointer;
+    }
+    .anillo-link:hover path, .anillo-link:hover rect {
+        filter: brightness(1.3);
+        stroke-width: 3.5;
+    }
+    .leyenda-anillos {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 0.85rem;
+        margin-top: 1.25rem;
+    }
+    .leyenda-item {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        background: rgba(30, 41, 59, 0.75);
+        padding: 0.65rem 0.9rem;
+        border-radius: 10px;
+        border: 1px solid #334155;
+        font-size: 0.85rem;
+        color: #e2e8f0;
+        text-decoration: none;
+        transition: border-color 0.2s, transform 0.15s;
+    }
+    .leyenda-item:hover {
+        border-color: #5eead4;
+        transform: translateY(-2px);
+    }
+    .dot-anillo {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .ticket-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.75rem;
+    }
+    .ticket-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        margin-bottom: 0;
+        padding: 0;
+        overflow: hidden;
+        position: relative;
+    }
+    .ticket-card:hover {
+        transform: translateY(-6px);
+        border-color: var(--primary);
+        box-shadow: 0 16px 36px rgba(13, 148, 136, 0.14);
+    }
+    .card-media {
+        position: relative;
+        width: 100%;
+        height: 195px;
+        background: linear-gradient(135deg, #0d9488, #7c3aed);
+        overflow: hidden;
+    }
+    .card-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.4s ease;
+    }
+    .ticket-card:hover .card-media img {
+        transform: scale(1.06);
+    }
+    .card-body {
+        padding: 1.5rem 1.75rem 1.75rem 1.75rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        flex: 1;
+    }
+    .ticket-popular {
+        border: 2px solid var(--primary);
+    }
+    .ribbon-popular {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 2;
+        background: linear-gradient(135deg, #f59e0b, #e11d48);
+        color: #ffffff;
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 0.3rem 0.85rem;
+        border-radius: 999px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .aforo-meter {
+        width: 100%;
+        height: 10px;
+        border-radius: 999px;
+        overflow: hidden;
+        margin: 0.6rem 0 1.25rem 0;
+        border: none;
+        background: #e2e8f0;
+    }
+    .aforo-meter::-webkit-progress-bar {
+        background: #e2e8f0;
+        border-radius: 999px;
+    }
+    .aforo-meter::-webkit-progress-value {
+        background: linear-gradient(90deg, #0d9488, #10b981);
+        border-radius: 999px;
+    }
+    .aforo-meter::-moz-progress-bar {
+        background: linear-gradient(90deg, #0d9488, #10b981);
+        border-radius: 999px;
+    }
+    .banner-extras {
+        margin-top: 2.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1.5rem;
+        background: linear-gradient(135deg, #f5f3ff 0%, #ecfdf5 100%);
+        border-color: #ddd6fe;
+    }
+    html.alto-contraste .banner-extras {
+        background: #000000;
+        border-color: #ffffff;
+    }
+</style>
+
+<section class="hero-festival">
+    <span class="hero-pill">● Venta Oficial · Cupo Limitado</span>
+    <h1 class="hero-title">EL SONIDO DEL NORTE<br>VUELVE A BILBAO.</h1>
+    <p style="font-size: 1.15rem; max-width: 620px; color: var(--text-muted); margin: 0 0 1.75rem 0;">
+        Tres noches, cuatro escenarios al aire libre y una producción sonora inmersiva. Asegura tu abono o entrada de día con confirmación inmediata.
+    </p>
+    <a href="#entradas-disponibles" class="btn">Ver entradas y abonos ↓</a>
+
+    <div class="lineup-strip" aria-label="Artistas principales del cartel">
+        <span><strong>JUE 18:</strong> ZETAK</span>
+        <span class="lineup-sep">/</span>
+        <span><strong>VIE 19:</strong> IZARO · BELAKO</span>
+        <span class="lineup-sep">/</span>
+        <span><strong>SÁB 20:</strong> CRYSTAL FIGHTERS · CHILL MAFIA</span>
     </div>
+</section>
+
+<div id="entradas-disponibles" style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+    <h2 style="font-size: 1.85rem; margin: 0;">Plano del Estadio y Entradas</h2>
+    <span style="color: var(--text-muted); font-size: 0.92rem;">Selecciona un anillo del recinto o elige tu modalidad abajo</span>
+</div>
+
+<!-- ESTADIO POR ANILLOS INTERACTIVO -->
+<section class="card stadium-section">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
+        <div>
+            <span class="badge-zona" style="margin-bottom: 0.3rem;">ESTADIO SOINU ARENA · DISTRIBUCIÓN POR ANILLOS</span>
+            <h3 style="margin: 0; color: #ffffff; font-size: 1.35rem;">Haz clic en cualquier anillo para reservar tu localidad</h3>
+        </div>
+        <span id="visor-anillo" style="background: rgba(13, 148, 136, 0.2); border: 1px solid #2dd4bf; color: #99f6e4; padding: 0.45rem 0.9rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700;">
+            Pasa el ratón o haz clic sobre un anillo
+        </span>
+    </div>
+
+    <svg viewBox="0 0 900 440" width="100%" style="display: block; max-height: 440px;" role="navigation" aria-label="Plano del estadio dividido en 3 anillos">
+        <defs>
+            <linearGradient id="gradStageMain" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#0d9488"/>
+                <stop offset="50%" stop-color="#6366f1"/>
+                <stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+        </defs>
+
+        <!-- Silueta exterior del Estadio -->
+        <rect x="20" y="14" width="860" height="412" rx="195" fill="#111827" stroke="#334155" stroke-width="3"/>
+
+        <!-- ANILLO 3 EXTERIOR: GRADA ACCESIBLE PMR Y PANORÁMICA (Enlace a /entradas/4) -->
+        <a href="/entradas/4" class="anillo-link"
+           onmouseover="document.getElementById('visor-anillo').textContent='Anillo 3 · Plataforma Accesible PMR + Acompañante (35.00 €)'"
+           aria-label="Anillo 3: Plataforma Accesible PMR">
+            <path d="M 110 155 A 340 245 0 0 0 790 155 L 725 170 A 275 190 0 0 1 175 170 Z"
+                  fill="rgba(14, 165, 233, 0.35)" stroke="#38bdf8" stroke-width="2"/>
+            <text x="450" y="388" text-anchor="middle" fill="#bae6fd" font-weight="800" font-size="13" letter-spacing="1.5">
+                ANILLO 3 · PLATAFORMA ACCESIBLE PMR ♿ + GRADA PANORÁMICA (35 €)
+            </text>
+        </a>
+
+        <!-- ANILLO 2 CENTRAL: PISTA GENERAL (Enlace a /entradas/1) -->
+        <a href="/entradas/1" class="anillo-link"
+           onmouseover="document.getElementById('visor-anillo').textContent='Anillo 2 · Pista General Día Suelto (35.00 €) / Abono 3 Días (85.00 €)'"
+           aria-label="Anillo 2: Pista General">
+            <path d="M 185 172 A 265 182 0 0 0 715 172 L 635 185 A 185 118 0 0 1 265 185 Z"
+                  fill="rgba(13, 148, 136, 0.42)" stroke="#2dd4bf" stroke-width="2.2"/>
+            <text x="450" y="322" text-anchor="middle" fill="#ffffff" font-weight="800" font-size="15" letter-spacing="1.5">
+                ANILLO 2 · PISTA GENERAL (35 € DÍA / 85 € ABONO)
+            </text>
+        </a>
+
+        <!-- ANILLO 1 INTERIOR: GOLDEN CIRCLE & VIP ELEVADA (Enlace a /entradas/3) -->
+        <a href="/entradas/3" class="anillo-link"
+           onmouseover="document.getElementById('visor-anillo').textContent='Anillo 1 · Front Stage & Experiencia VIP Elevada (150.00 €)'"
+           aria-label="Anillo 1: Zona VIP y Front Stage">
+            <path d="M 272 185 A 178 112 0 0 0 628 185 L 570 185 A 120 70 0 0 1 330 185 Z"
+                  fill="rgba(124, 58, 237, 0.55)" stroke="#c084fc" stroke-width="2.5"/>
+            <text x="450" y="255" text-anchor="middle" fill="#f3e8ff" font-weight="800" font-size="13" letter-spacing="1">
+                ANILLO 1 · VIP FRONT STAGE (150 €)
+            </text>
+        </a>
+
+        <!-- ESCENARIO PRINCIPAL + PASARELA CENTRAL -->
+        <path d="M 285 45 L 615 45 L 590 135 L 485 135 L 485 195 L 415 195 L 415 135 L 310 135 Z"
+              fill="url(#gradStageMain)" stroke="#5eead4" stroke-width="2"/>
+        <text x="450" y="95" text-anchor="middle" fill="#ffffff" font-family="Syne, sans-serif" font-weight="800" font-size="18" letter-spacing="3">
+            ESCENARIO PRINCIPAL
+        </text>
+        <text x="450" y="116" text-anchor="middle" fill="#ccfbf1" font-size="11" font-weight="600">
+            PASARELA CENTRAL 360°
+        </text>
+
+        <!-- Torres de sonido y pantallas -->
+        <rect x="242" y="55" width="26" height="65" rx="6" fill="#334155" stroke="#64748b"/>
+        <rect x="632" y="55" width="26" height="65" rx="6" fill="#334155" stroke="#64748b"/>
+
+        <!-- Puertas y servicios del anillo exterior -->
+        <a href="/extras" class="anillo-link"
+           onmouseover="document.getElementById('visor-anillo').textContent='Anillo Perimetral · Barras, Merch Oficial y Consignas USB'">
+            <rect x="330" y="405" width="240" height="24" rx="12" fill="#1e293b" stroke="#64748b"/>
+            <text x="450" y="421" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">
+                🍻 BARRAS · 👕 MERCH · 🔐 LOCKERS
+            </text>
+        </a>
+    </svg>
+
+    <div class="leyenda-anillos">
+        <a href="/entradas/3" class="leyenda-item">
+            <span class="dot-anillo" style="background: #a855f7;"></span>
+            <span><strong>Anillo 1 (VIP):</strong> Front Stage + Backstage</span>
+        </a>
+        <a href="/entradas/1" class="leyenda-item">
+            <span class="dot-anillo" style="background: #14b8a6;"></span>
+            <span><strong>Anillo 2 (Pista):</strong> Entrada General 1 Día</span>
+        </a>
+        <a href="/entradas/2" class="leyenda-item">
+            <span class="dot-anillo" style="background: #f59e0b;"></span>
+            <span><strong>Anillos 1 + 2:</strong> Abono Completo 3 Días</span>
+        </a>
+        <a href="/entradas/4" class="leyenda-item">
+            <span class="dot-anillo" style="background: #38bdf8;"></span>
+            <span><strong>Anillo 3 (PMR):</strong> Plataforma Accesible</span>
+        </a>
+    </div>
+</section>
+
+<div class="ticket-grid">
+    {% for entrada in entradas %}
+    <article class="card ticket-card {% if entrada.id == 2 %}ticket-popular{% endif %}">
+        {% if entrada.id == 2 %}
+            <span class="ribbon-popular">★ Más elegido</span>
+        {% endif %}
+
+        <div class="card-media">
+            <img src="{{ entrada.imagen }}" alt="Ambiente visual de {{ entrada.nombre }}" loading="lazy"
+                 onerror="this.style.display='none'">
+        </div>
+
+        <div class="card-body">
+            <div>
+                <span class="badge-zona">{{ entrada.zona }}</span>
+                <h3 style="margin: 0.35rem 0; font-size: 1.4rem;">{{ entrada.nombre }}</h3>
+                <p class="precio-display" style="font-size: 2.1rem; font-weight: 800; color: var(--primary); margin: 0.6rem 0;">
+                    {{ "%.2f"|format(entrada.precio) }} €
+                </p>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">
+                    {{ entrada.descripcion }}
+                </p>
+            </div>
+
+            <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color);">
+                {% if entrada.plazas_libres > 0 %}
+                    <div style="display: flex; justify-content: space-between; font-size: 0.88rem;">
+                        <span><strong>Aforo disponible</strong></span>
+                        <span>{{ entrada.plazas_libres }} / {{ entrada.plazas_totales }} plazas</span>
+                    </div>
+                    <progress class="aforo-meter" value="{{ entrada.plazas_libres }}" max="{{ entrada.plazas_totales }}" aria-label="Plazas libres: {{ entrada.plazas_libres }} de {{ entrada.plazas_totales }}"></progress>
+                    <a href="/entradas/{{ entrada.id }}" class="btn" style="width: 100%;"
+                       aria-label="Seleccionar {{ entrada.nombre }} por {{ '%.2f'|format(entrada.precio) }} euros">
+                        Comprar entrada →
+                    </a>
+                {% else %}
+                    <span class="badge-agotada" role="status">Sold Out · Agotada</span>
+                {% endif %}
+            </div>
+        </div>
+    </article>
     {% endfor %}
 </div>
+
+<section class="card banner-extras">
+    <div>
+        <span class="badge-zona">EVITA COLAS EN BARRA</span>
+        <h3 style="margin: 0.25rem 0; font-size: 1.4rem;">¿Ya tienes tu entrada? Prepara tus consumiciones y merch</h3>
+        <p style="color: var(--text-muted); margin: 0;">
+            Reserva packs de bebida fría, camisetas oficiales de SOINU 2026 o tu consigna con cargador.
+        </p>
+    </div>
+    <a href="/extras" class="btn">Ver Bebidas & Merch →</a>
+</section>
 {% endblock %}

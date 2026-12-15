@@ -1,44 +1,56 @@
 {% extends "base.html" %}
-{% block title %}Usuarios · SOINU{% endblock %}
+{% block title %}Directorio de Usuarios (Admin) · SOINU{% endblock %}
 
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-    <h2>Usuarios registrados</h2>
-    <a href="/usuarios/nuevo" class="btn">+ Nuevo usuario</a>
-</div>
-
-{% if usuarios %}
-<div class="card" style="padding: 0; overflow-x: auto;">
-    <table>
-        <thead>
-            <tr>
-                <th>Nombre y apellidos</th>
-                <th>Correo</th>
-                <th>DNI / NIE</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for u in usuarios %}
-            <tr>
-                <td><a href="/usuarios/{{ u.id }}"><strong>{{ u.nombre }} {{ u.apellidos }}</strong></a></td>
-                <td>{{ u.correo }}</td>
-                <td>{{ u.documento }}</td>
-                <td style="display: flex; gap: 0.5rem;">
-                    <a href="/usuarios/{{ u.id }}/editar" class="btn btn-secondary" style="padding: 0.3rem 0.7rem;">Editar</a>
-                    <form action="/usuarios/{{ u.id }}/borrar" method="post" style="margin: 0;"
-                          onsubmit="return confirm('¿Seguro que deseas dar de baja a {{ u.nombre }}?');">
-                        <button type="submit" class="btn btn-danger" style="padding: 0.3rem 0.7rem;">Baja</button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
-{% else %}
 <div class="card">
-    <p>Todavía no hay usuarios dados de alta en el sistema.</p>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+        <div>
+            <span class="badge-zona" style="margin-bottom: 0.35rem;">PANEL ADMIN · SQLITE</span>
+            <h2 style="margin: 0;">Usuarios Registrados</h2>
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <a href="/usuarios/nuevo" class="btn">+ Registrar Nuevo Usuario</a>
+            <form action="/admin/salir" method="post" style="margin: 0;">
+                <button type="submit" class="btn btn-secondary">🔒 Bloquear Admin</button>
+            </form>
+        </div>
+    </div>
+
+    {% if usuarios %}
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre completo</th>
+                    <th>Correo electrónico</th>
+                    <th>DNI / NIE</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in usuarios %}
+                <tr>
+                    <td><strong>#{{ u.id }}</strong></td>
+                    <td><a href="/usuarios/{{ u.id }}"><strong>{{ u.nombre }} {{ u.apellidos }}</strong></a></td>
+                    <td>{{ u.correo }}</td>
+                    <td><code>{{ u.documento }}</code></td>
+                    <td>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <a href="/usuarios/{{ u.id }}/editar" class="btn btn-secondary" style="min-height: 36px; padding: 0.35rem 0.85rem; font-size: 0.85rem;">Editar</a>
+                            <form action="/usuarios/{{ u.id }}/borrar" method="post" style="margin: 0;"
+                                  onsubmit="return confirm('¿Seguro que quieres eliminar a {{ u.nombre }} {{ u.apellidos }}?');">
+                                <button type="submit" class="btn btn-danger" style="min-height: 36px; padding: 0.35rem 0.85rem; font-size: 0.85rem;">Borrar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p style="color: var(--text-muted);">Aún no hay usuarios registrados en la base de datos.</p>
+    {% endif %}
 </div>
-{% endif %}
 {% endblock %}

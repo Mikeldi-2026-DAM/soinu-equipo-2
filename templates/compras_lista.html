@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Mis Compras y Taquilla · SOINU{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2 style="margin-top: 0;">Historial de compras y localizadores</h2>
+    <p>Busca tus entradas por correo electrónico, nombre o código localizador.</p>
+
+    <form action="/compras" method="get" style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
+        <div style="flex: 1; min-width: 240px;">
+            <label for="q" style="margin-top: 0;">Buscar compra</label>
+            <input type="search" id="q" name="q" value="{{ q }}" placeholder="Ej. SOINU-A1B2C3 o correo@ejemplo.com">
+        </div>
+        <button type="submit" class="btn">Buscar</button>
+        {% if q %}
+            <a href="/compras" class="btn btn-secondary">Limpiar filtro</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if compras %}
+<div class="card" style="padding: 0; overflow-x: auto;">
+    <table>
+        <thead>
+            <tr>
+                <th>Localizador</th>
+                <th>Titular</th>
+                <th>Entrada</th>
+                <th>Cant.</th>
+                <th>Total</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in compras %}
+            <tr>
+                <td><strong>{{ c.codigo }}</strong></td>
+                <td>{{ c.nombre_comprador }}<br><small>{{ c.correo }}</small></td>
+                <td>{{ c.tipo_nombre }}</td>
+                <td>{{ c.cantidad }}</td>
+                <td><strong>{{ "%.2f"|format(c.total) }} €</strong></td>
+                <td>
+                    <div class="btn-group" style="margin-top: 0; gap: 0.75rem;">
+                        <a href="/compra/{{ c.id }}" class="btn btn-secondary">Ver ticket</a>
+                        <form action="/compras/{{ c.id }}/anular" method="post" style="margin: 0;"
+                              onsubmit="return confirm('¿Anular la compra {{ c.codigo }} y devolver las {{ c.cantidad }} plazas al aforo?');">
+                            <button type="submit" class="btn btn-danger">Anular</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <p>No se han encontrado compras registradas.</p>
+    <a href="/" class="btn">Ir a comprar entradas</a>
+</div>
+{% endif %}
+{% endblock %}

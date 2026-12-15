@@ -3,10 +3,10 @@
 
 {% block content %}
 <div class="card">
-    <h2>{{ titulo }}</h2>
+    <h2 style="margin-top: 0;">{{ titulo }}</h2>
 
     {% if error %}
-        <div class="error-box">{{ error }}</div>
+        <div class="error-box" role="alert" aria-live="assertive">{{ error }}</div>
     {% endif %}
 
     <form action="{{ accion }}" method="post">
@@ -26,7 +26,7 @@
         <input type="text" id="documento" name="documento" data-dni required maxlength="9"
                value="{{ usuario.documento if usuario else '' }}">
 
-        <div style="margin-top: 1.5rem;">
+        <div class="btn-group">
             <button type="submit" class="btn">Guardar usuario</button>
             <a href="/usuarios" class="btn btn-secondary">Cancelar</a>
         </div>

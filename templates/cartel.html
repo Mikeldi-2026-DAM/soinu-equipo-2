@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Cartel y Horarios · SOINU Festival 2026{% endblock %}
+
+{% block content %}
+<style>
+    .dia-card {
+        border-left: 6px solid var(--primary);
+    }
+    .concierto-row {
+        display: grid;
+        grid-template-columns: 90px 1fr auto auto;
+        gap: 1rem;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .concierto-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    .hora-badge {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: 1.15rem;
+        color: var(--primary-dark);
+        background: rgba(13, 148, 136, 0.1);
+        padding: 0.4rem 0.65rem;
+        border-radius: 10px;
+        text-align: center;
+    }
+    html.alto-contraste .hora-badge {
+        background: #000000;
+        color: #ffe600;
+        border: 1px solid #ffe600;
+    }
+    .btn-fav {
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        color: #0f172a;
+        padding: 0.45rem 0.85rem;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .btn-fav.guardado {
+        background: #fef3c7;
+        border-color: #f59e0b;
+        color: #92400e;
+    }
+    html.alto-contraste .btn-fav.guardado {
+        background: #ffe600;
+        color: #000000;
+    }
+</style>
+
+<section class="card" style="background: linear-gradient(135deg, #ecfdf5 0%, #f5f3ff 100%); border-color: #cbd5e1;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <span class="badge-zona">LINE-UP OFICIAL · 3 ESCENARIOS</span>
+            <h1 style="margin: 0.35rem 0; font-size: clamp(1.9rem, 4vw, 2.7rem);">Cartel & Horarios 2026</h1>
+            <p style="color: var(--text-muted); max-width: 640px; margin: 0;">
+                Marca tus artistas favoritos con la estrella para crear tu ruta personalizada del festival.
+            </p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-end;">
+            <button type="button" id="btn-filtrar-favs" class="btn btn-secondary" aria-pressed="false">
+                ★ Ver solo mi ruta (<span id="contador-favs">0</span>)
+            </button>
+        </div>
+    </div>
+</section>
+
+{% for dia in cartel %}
+<section class="card dia-card">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
+        <div>
+            <span class="badge-zona" style="margin-bottom: 0.35rem;">{{ dia.fecha }}</span>
+            <h2 style="margin: 0; font-size: 1.55rem;">{{ dia.titulo }}</h2>
+        </div>
+        <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+            <a href="/entradas/1" class="btn btn-secondary">Entrada Día (35 €)</a>
+            <a href="/entradas/2" class="btn">Abono 3 Días (85 €)</a>
+        </div>
+    </div>
+
+    <div>
+        {% for c in dia.conciertos %}
+        <div class="concierto-row" data-concierto-id="{{ c.id }}">
+            <div class="hora-badge">{{ c.hora }}</div>
+            <div>
+                <strong style="font-size: 1.15rem; display: block;">{{ c.artista }}</strong>
+                <span style="color: var(--text-muted); font-size: 0.9rem;">{{ c.escenario }}</span>
+            </div>
+            <span class="badge-zona" style="margin-bottom: 0;">{{ c.estilo }}</span>
+            <button type="button" class="btn-fav" data-id="{{ c.id }}" aria-pressed="false">
+                ☆ Guardar
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endfor %}
+
+<script>
+    let favoritos = JSON.parse(localStorage.getItem("soinu_ruta_favs") || "[]");
+    let soloFavs = false;
+
+    const contadorEl = document.getElementById("contador-favs");
+    const btnFiltro = document.getElementById("btn-filtrar-favs");
+
+    function refrescarRuta() {
+        contadorEl.textContent = favoritos.length;
+        document.querySelectorAll(".btn-fav").forEach(btn => {
+            const id = btn.dataset.id;
+            const activo = favoritos.includes(id);
+            btn.classList.toggle("guardado", activo);
+            btn.setAttribute("aria-pressed", activo);
+            btn.textContent = activo ? "★ En mi ruta" : "☆ Guardar";
+        });
+
+        document.querySelectorAll(".concierto-row").forEach(row => {
+            const id = row.dataset.conciertoId;
+            if (soloFavs && !favoritos.includes(id)) {
+                row.style.display = "none";
+            } else {
+                row.style.display = "grid";
+            }
+        });
+    }
+
+    document.querySelectorAll(".btn-fav").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const id = btn.dataset.id;
+            if (favoritos.includes(id)) {
+                favoritos = favoritos.filter(x => x !== id);
+            } else {
+                favoritos.push(id);
+            }
+            localStorage.setItem("soinu_ruta_favs", JSON.stringify(favoritos));
+            refrescarRuta();
+        });
+    });
+
+    btnFiltro.addEventListener("click", () => {
+        soloFavs = !soloFavs;
+        btnFiltro.setAttribute("aria-pressed", soloFavs);
+        btnFiltro.style.borderColor = soloFavs ? "var(--primary)" : "#cbd5e1";
+        refrescarRuta();
+    });
+
+    refrescarRuta();
+</script>
+{% endblock %}
