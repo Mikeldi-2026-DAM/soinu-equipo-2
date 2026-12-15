@@ -139,4 +139,4 @@ Para una prueba rápida sin navegador: `python main.py`.
 
 ## Créditos
 
-Foto de fondo (`static/fondo.jpg`): [Sannicolasdeugarte](https://commons.wikimedia.org/wiki/File:Vista_de_Bilbao_desde_el_monte_Kobetas..JPG), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.es), de Wikimedia Commons (versión de 1920 px de ancho). El crédito sale también en el pie de todas las páginas.
+Foto de fondo (`static/fondo.jpg`): [David Recio](https://commons.wikimedia.org/wiki/File:Bilbao_BBK_Live_2024_sanmiguel_ambiente_@davidrecio.jpg), [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.es) (dominio público), de Wikimedia Commons (versión de 1920 px de ancho). No obliga a citar al autor, pero el crédito sale en el pie de todas las páginas.
