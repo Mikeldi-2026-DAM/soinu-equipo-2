@@ -371,6 +371,48 @@ def ficha_usuario(request: Request, usuario_id: str):
     return templates.TemplateResponse(request, "usuario.html", {"usuario": usuario})
 
 
+@app.get("/usuarios/{usuario_id}/editar", response_class=HTMLResponse)
+def editar_usuario(request: Request, usuario_id: str):
+    usuario = leer_usuario(a_entero(usuario_id))
+    if usuario is None:
+        return no_existe_usuario(request)
+    return formulario_usuario(request, usuario, usuario=usuario)
+
+
+@app.post("/usuarios/{usuario_id}/editar", response_class=HTMLResponse)
+def guardar_usuario(request: Request, usuario_id: str, nombre: str = Form(""), apellidos: str = Form(""),
+                    correo: str = Form(""), documento: str = Form("")):
+    usuario = leer_usuario(a_entero(usuario_id))
+    if usuario is None:
+        return no_existe_usuario(request)
+    datos = limpiar_usuario(nombre, apellidos, correo, documento)
+    error = error_usuario(datos)
+    if error is None:
+        try:
+            # El id y la fecha de alta no se tocan nunca
+            with conectar() as con:
+                cur = con.execute(
+                    "UPDATE usuarios SET nombre = ?, apellidos = ?, correo = ?, documento = ? WHERE id = ?",
+                    (datos["nombre"], datos["apellidos"], datos["correo"], datos["documento"], usuario["id"]),
+                )
+            if cur.rowcount == 0:   # lo han borrado mientras se editaba
+                return no_existe_usuario(request)
+            return RedirectResponse(f"/usuarios/{usuario['id']}", status_code=303)
+        except sqlite3.IntegrityError as e:
+            error = aviso_repetido(e)
+    return formulario_usuario(request, datos, usuario=usuario, error=error, codigo=400)
+
+
+# La baja va por POST (un formulario con un botón), nunca por un enlace GET
+@app.post("/usuarios/{usuario_id}/borrar")
+def borrar_usuario(request: Request, usuario_id: str):
+    with conectar() as con:
+        cur = con.execute("DELETE FROM usuarios WHERE id = ?", (a_entero(usuario_id),))
+    if cur.rowcount == 0:
+        return no_existe_usuario(request)
+    return RedirectResponse("/usuarios", status_code=303)
+
+
 # ---------- PRUEBA (en tu ordenador: python main.py) ----------
 if __name__ == "__main__":
     from aula import Cliente

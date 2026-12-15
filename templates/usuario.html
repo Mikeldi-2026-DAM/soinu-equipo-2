@@ -12,6 +12,13 @@
       <dt>DNI o NIE</dt><dd class="mono">{{ usuario.documento }}</dd>
       <dt>Fecha de alta</dt><dd>{{ usuario.fecha_alta|fecha }}</dd>
     </dl>
+    <div class="botonera">
+      <a class="boton" href="/usuarios/{{ usuario.id }}/editar">Modificar datos</a>
+      <form class="en-linea" method="post" action="/usuarios/{{ usuario.id }}/borrar"
+            data-confirmar="¿Dar de baja a {{ usuario.nombre }} {{ usuario.apellidos }}?">
+        <button class="peligro">Dar de baja</button>
+      </form>
+    </div>
   </div>
   <a class="volver" href="/usuarios">← Volver a los usuarios</a>
 {% endblock %}

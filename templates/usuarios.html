@@ -22,7 +22,11 @@
               <td>{{ u.correo }}</td>
               <td class="mono">{{ u.documento }}</td>
               <td class="acciones">
-                <a class="boton secundario pequeno" href="/usuarios/{{ u.id }}">Ver</a>
+                <a class="boton secundario pequeno" href="/usuarios/{{ u.id }}/editar">Editar</a>
+                <form class="en-linea" method="post" action="/usuarios/{{ u.id }}/borrar"
+                      data-confirmar="¿Dar de baja a {{ u.nombre }} {{ u.apellidos }}?">
+                  <button class="peligro">Dar de baja</button>
+                </form>
               </td>
             </tr>
           {% endfor %}

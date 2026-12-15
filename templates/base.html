@@ -201,5 +201,12 @@
     {% block contenido %}{% endblock %}
   </main>
   <footer>SOINU Festival · Venta oficial de entradas</footer>
+  <script>
+    // Los formularios con data-confirmar (dar de baja) preguntan antes de enviarse
+    document.addEventListener("submit", (e) => {
+      const pregunta = e.target.dataset.confirmar
+      if (pregunta && !confirm(pregunta)) e.preventDefault()
+    })
+  </script>
 </body>
 </html>
