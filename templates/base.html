@@ -12,18 +12,19 @@
   <style>
     /* ===== Colores y tipografía de SOINU: si cambian, se cambian solo aquí ===== */
     :root {
-      --noche: #0b0814;          /* fondo */
-      --noche-2: #151024;        /* tarjetas */
-      --noche-3: #1f1833;        /* campos de formulario */
-      --linea: #2e2547;
-      --tinta: #f4f0ff;
-      --suave: #a79fc0;
-      --rosa: #ff2e88;
-      --naranja: #ff8a00;
-      --violeta: #7b5cff;
-      --cian: #22d3ee;
-      --verde: #3ddc97;
-      --error: #ff6b6b;
+      /* Anochecer en el monte: cielo azul noche, atardecer sobre el mar, hierba y luces de la ciudad */
+      --noche: #081420;          /* fondo: cielo de noche */
+      --noche-2: #0e2030;        /* tarjetas */
+      --noche-3: #132a3b;        /* campos de formulario */
+      --linea: #244257;
+      --tinta: #f1f6f4;
+      --suave: #a3bcc4;
+      --rosa: #ff7a59;           /* coral del atardecer (color principal) */
+      --naranja: #ffc15e;        /* ámbar de las luces de la ciudad */
+      --violeta: #4cc38a;        /* verde de la hierba */
+      --cian: #6cc4e8;           /* azul del cielo y el mar */
+      --verde: #4cd08f;
+      --error: #ff5c7a;
       --degradado: linear-gradient(100deg, var(--rosa), var(--naranja));
       --degradado-frio: linear-gradient(100deg, var(--violeta), var(--cian));
       --letra-titulo: "Unbounded", "Arial Black", system-ui, sans-serif;
@@ -36,10 +37,8 @@
       margin: 0; min-height: 100vh; display: flex; flex-direction: column;
       color: var(--tinta); font: 16px/1.55 var(--letra-texto);
       background:
-        radial-gradient(60rem 30rem at 85% -10%, rgba(255, 46, 136, .25), transparent 60%),
-        radial-gradient(50rem 30rem at -10% 20%, rgba(123, 92, 255, .25), transparent 60%),
-        radial-gradient(70rem 22rem at 50% 110%, rgba(255, 138, 0, .16), transparent 70%),
-        var(--noche);
+        radial-gradient(80rem 26rem at 70% 100%, rgba(255, 122, 89, .28), transparent 70%),
+        linear-gradient(180deg, #06101a 0%, #0a1a28 45%, #142739 68%, #2b3040 84%, #4f3f3e 100%);
       background-attachment: fixed;
     }
     body > main, body > footer { position: relative; z-index: 1; }
@@ -50,12 +49,13 @@
       width: 28vw; min-width: 14rem; height: 95vh; transform-origin: 50% 0;
       clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); filter: blur(8px);
     }
-    body::before { left: 4vw; transform: rotate(-16deg); background: linear-gradient(180deg, rgba(34, 211, 238, .14), transparent 75%); }
-    body::after { right: 4vw; transform: rotate(16deg); background: linear-gradient(180deg, rgba(255, 46, 136, .16), transparent 75%); }
+    body::before { left: 4vw; transform: rotate(-16deg); background: linear-gradient(180deg, rgba(108, 196, 232, .12), transparent 75%); }
+    body::after { right: 4vw; transform: rotate(16deg); background: linear-gradient(180deg, rgba(255, 214, 160, .11), transparent 75%); }
 
-    /* ===== Kobetamendi: el monte con el escenario arriba y las luces de Bilbao detrás ===== */
-    .monte { position: fixed; left: 0; bottom: 0; width: 100%; height: 22vh; min-height: 8rem; z-index: 0; pointer-events: none; }
-    .monte .luces circle { fill: #ffc46b; }
+    /* ===== El paisaje de fondo: el monte con el escenario arriba y las luces de la ciudad detrás ===== */
+    .monte { position: fixed; left: 0; bottom: 0; width: 100%; height: 32vh; min-height: 11rem; z-index: 0; pointer-events: none; }
+    .monte .luces circle { fill: var(--naranja); }
+    .estrellas { position: fixed; inset: 0 0 auto; height: 55vh; width: 100%; z-index: 0; pointer-events: none; opacity: .7; }
     .monte .foco-escenario { animation: parpadeo 3s ease-in-out infinite alternate; }
     .monte .foco-escenario:nth-of-type(2) { animation-delay: -1.5s; }
     @keyframes parpadeo { from { opacity: .35; } to { opacity: .9; } }
@@ -66,7 +66,7 @@
     /* ===== Cabecera ===== */
     header {
       position: sticky; top: 0; z-index: 10;
-      background: rgba(11, 8, 20, .75); backdrop-filter: blur(12px);
+      background: rgba(8, 20, 32, .75); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--linea);
     }
     .barra { max-width: 70rem; margin: 0 auto; padding: .9rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -89,7 +89,7 @@
     /* ===== Portada ===== */
     .hero { text-align: center; padding: 3rem 0 2.5rem; }
     .hero .antetitulo { display: inline-block; font-weight: 700; letter-spacing: .25em; text-transform: uppercase; font-size: .8rem; color: var(--cian); border: 1px solid var(--linea); border-radius: 99px; padding: .35rem .9rem; }
-    .hero h1 { font-size: clamp(3rem, 12vw, 7.5rem); font-weight: 900; letter-spacing: .06em; margin: 1rem 0 .5rem; filter: drop-shadow(0 0 2.5rem rgba(255, 46, 136, .35)); background: var(--degradado); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero h1 { font-size: clamp(3rem, 12vw, 7.5rem); font-weight: 900; letter-spacing: .06em; margin: 1rem 0 .5rem; filter: drop-shadow(0 0 2.5rem rgba(255, 122, 89, .35)); background: var(--degradado); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .hero p { color: var(--suave); font-size: 1.15rem; max-width: 34rem; margin: 0 auto; }
 
     .seccion { font-size: 1.5rem; margin: 1rem 0 1.25rem; }
@@ -190,38 +190,58 @@
     .boton.secundario.pequeno { color: var(--tinta); }
     form.en-linea { display: inline; }
     .en-linea button { width: auto; margin: 0; }
-    .boton.peligro, button.peligro { background: transparent; color: var(--error); border: 1px solid rgba(255, 107, 107, .5); box-shadow: none; }
-    .boton.peligro:hover, button.peligro:hover { background: rgba(255, 107, 107, .12); filter: none; }
+    .boton.peligro, button.peligro { background: transparent; color: var(--error); border: 1px solid rgba(255, 92, 122, .5); box-shadow: none; }
+    .boton.peligro:hover, button.peligro:hover { background: rgba(255, 92, 122, .12); filter: none; }
 
     footer { border-top: 1px solid var(--linea); color: var(--suave); text-align: center; padding: 1.5rem; font-size: .9rem; }
 
   </style>
 </head>
 <body>
+  <svg class="estrellas" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true" fill="#f1f6f4">
+    <circle cx="90" cy="60" r="1"/><circle cx="210" cy="150" r=".8"/><circle cx="330" cy="40" r="1.2"/><circle cx="470" cy="110" r=".8"/>
+    <circle cx="600" cy="30" r="1"/><circle cx="760" cy="90" r=".7"/><circle cx="880" cy="20" r="1.1"/><circle cx="1010" cy="140" r=".8"/>
+    <circle cx="1130" cy="50" r="1"/><circle cx="1250" cy="120" r=".9"/><circle cx="1370" cy="35" r="1.2"/><circle cx="40" cy="210" r=".7"/>
+    <circle cx="560" cy="200" r=".7"/><circle cx="1180" cy="230" r=".7"/><circle cx="1410" cy="190" r=".8"/>
+  </svg>
   <svg class="monte" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <!-- Bilbao al fondo, en el valle -->
-    <path d="M0 150 C200 122 380 142 560 126 S900 112 1100 132 S1350 120 1440 136 V200 H0Z" fill="#1f1640"/>
-    <g class="luces" opacity=".85">
-      <circle cx="60" cy="168" r="1.4"/><circle cx="96" cy="160" r="1.1"/><circle cx="132" cy="172" r="1.3"/>
-      <circle cx="170" cy="156" r="1"/><circle cx="214" cy="166" r="1.4"/><circle cx="250" cy="152" r="1.1"/>
-      <circle cx="292" cy="170" r="1.2"/><circle cx="330" cy="158" r="1.4"/><circle cx="371" cy="166" r="1"/>
-      <circle cx="410" cy="150" r="1.3"/><circle cx="452" cy="162" r="1.1"/><circle cx="498" cy="146" r="1.2"/>
-      <circle cx="540" cy="156" r="1"/><circle cx="1180" cy="150" r="1.2"/><circle cx="1228" cy="160" r="1"/>
-      <circle cx="1270" cy="146" r="1.3"/><circle cx="1320" cy="156" r="1.1"/><circle cx="1372" cy="150" r="1.2"/>
-      <circle cx="1410" cy="162" r="1"/>
+    <defs>
+      <linearGradient id="hierba" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#17402f"/>
+        <stop offset="1" stop-color="#08161a"/>
+      </linearGradient>
+      <linearGradient id="mar" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3a4a5c"/>
+        <stop offset="1" stop-color="#0d2132"/>
+      </linearGradient>
+    </defs>
+    <!-- El mar a un lado, con el reflejo del atardecer -->
+    <rect x="0" y="132" width="700" height="68" fill="url(#mar)"/>
+    <path d="M0 132.5 H700" stroke="#ff7a59" stroke-opacity=".55" stroke-width="1"/>
+    <g stroke="#ffc15e" stroke-opacity=".35" stroke-width="1">
+      <path d="M150 140 h40"/><path d="M230 146 h28"/><path d="M120 152 h22"/><path d="M300 141 h34"/><path d="M200 158 h18"/>
     </g>
-    <!-- Kobetamendi, con la hierba de la cima apenas iluminada -->
-    <path d="M0 200 V176 C250 170 520 112 820 90 C1000 78 1180 112 1440 162 V200Z" fill="#120d20"/>
-    <path d="M0 176 C250 170 520 112 820 90 C1000 78 1180 112 1440 162" fill="none" stroke="#3ddc97" stroke-opacity=".4" stroke-width="1.5"/>
+    <!-- La ciudad al otro lado, en el valle -->
+    <path d="M560 150 C700 122 900 130 1060 118 S1320 108 1440 124 V200 H560Z" fill="#132436"/>
+    <g class="luces" opacity=".9">
+      <circle cx="1040" cy="132" r="1.3"/><circle cx="1080" cy="126" r="1"/><circle cx="1120" cy="138" r="1.2"/>
+      <circle cx="1160" cy="124" r="1.4"/><circle cx="1196" cy="134" r="1"/><circle cx="1232" cy="120" r="1.2"/>
+      <circle cx="1270" cy="130" r="1.3"/><circle cx="1306" cy="118" r="1"/><circle cx="1340" cy="128" r="1.4"/>
+      <circle cx="1376" cy="122" r="1.1"/><circle cx="1412" cy="132" r="1.2"/><circle cx="1100" cy="146" r="1"/>
+      <circle cx="1214" cy="148" r="1.1"/><circle cx="1290" cy="144" r="1"/><circle cx="1360" cy="142" r="1.2"/>
+    </g>
+    <!-- El monte, con la hierba de la cima iluminada por el escenario -->
+    <path d="M0 200 V176 C250 170 520 112 820 90 C1000 78 1180 112 1440 162 V200Z" fill="url(#hierba)"/>
+    <path d="M0 176 C250 170 520 112 820 90 C1000 78 1180 112 1440 162" fill="none" stroke="#4cc38a" stroke-opacity=".55" stroke-width="1.5"/>
     <!-- El escenario en lo alto -->
-    <g fill="#0b0814" stroke="#2e2547" stroke-width="1">
+    <g fill="#081420" stroke="#244257" stroke-width="1">
       <rect x="872" y="60" width="86" height="24"/>
       <polygon points="862,60 968,60 956,51 874,51"/>
       <rect x="866" y="47" width="4" height="37"/><rect x="960" y="47" width="4" height="37"/>
     </g>
-    <circle class="foco-escenario" cx="890" cy="56" r="2.2" fill="#22d3ee"/>
-    <circle class="foco-escenario" cx="940" cy="56" r="2.2" fill="#ff2e88"/>
-    <rect x="876" y="76" width="78" height="2" fill="#ff8a00" opacity=".6"/>
+    <circle class="foco-escenario" cx="890" cy="56" r="2.2" fill="#6cc4e8"/>
+    <circle class="foco-escenario" cx="940" cy="56" r="2.2" fill="#ff7a59"/>
+    <rect x="876" y="76" width="78" height="2" fill="#ffc15e" opacity=".7"/>
   </svg>
   <header>
     <div class="barra">
@@ -235,7 +255,7 @@
   <main>
     {% block contenido %}{% endblock %}
   </main>
-  <footer>SOINU Festival · Kobetamendi, Bilbao · Venta oficial de entradas</footer>
+  <footer>SOINU Festival · Venta oficial de entradas</footer>
   <script>
     // Los formularios con data-confirmar (dar de baja) preguntan antes de enviarse
     document.addEventListener("submit", (e) => {
