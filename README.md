@@ -53,6 +53,63 @@ Abre <http://127.0.0.1:8000/> y, para probar la API, <http://127.0.0.1:8000/docs
   formulario o de la API; si llega, se ignora.
 - **Tipo**: tiene que existir; si no, la compra se rechaza.
 
+## Usuarios
+
+Las personas que se registran en la web de SOINU. Se pueden dar de alta, de baja y modificar sus datos. Se guardan en
+SQLite, en la tabla `usuarios`.
+
+### Datos de cada usuario
+
+| Dato | Columna | Tipo y reglas | Por qué se pide |
+|------|---------|---------------|-----------------|
+| Identificador | `id` | `INTEGER PRIMARY KEY AUTOINCREMENT` | Para las rutas `/usuarios/{id}`. Lo pone SQLite. |
+| Nombre | `nombre` | `TEXT NOT NULL`, de 1 a 60 caracteres | Para saber quién es. |
+| Apellidos | `apellidos` | `TEXT NOT NULL`, de 1 a 80 caracteres | Las entradas van a nombre de una persona y en la puerta se comprueba. |
+| Correo | `correo` | `TEXT NOT NULL UNIQUE`, con forma de correo, hasta 120 caracteres; se guarda en minúsculas | Las entradas se envían al correo. |
+| DNI o NIE | `documento` | `TEXT NOT NULL UNIQUE`, DNI (8 cifras y letra) o NIE (X, Y o Z, 7 cifras y letra) con la letra correcta; se guarda en mayúsculas y sin espacios | Identifica a la persona en la puerta y evita que alguien se registre dos veces. |
+| Fecha de alta | `fecha_alta` | `TEXT NOT NULL`, la pone el servidor con `datetime.now().isoformat(timespec="seconds")` | Saber desde cuándo es usuario. |
+
+**Lo que no se pide**, porque de momento no se usa:
+
+- **Teléfono:** todo se avisa por correo.
+- **Fecha de nacimiento:** ningún tipo de entrada tiene límite de edad.
+- **Contraseña y nombre de usuario:** la web todavía no tiene inicio de sesión.
+
+Si más adelante se necesita alguno de estos datos, se añade.
+
+### Qué no se puede repetir
+
+- **El correo:** dos usuarios no pueden tener el mismo.
+- **El DNI o NIE:** dos usuarios no pueden tener el mismo.
+
+Lo comprueba SQLite con `UNIQUE`. Si alguien lo repite, SQLite lanza `sqlite3.IntegrityError`, el servidor lo atrapa y
+en el formulario sale un aviso, no un error 500. Como el correo se guarda en minúsculas y el documento en mayúsculas,
+`Ane@Correo.com` y `ane@correo.com` cuentan como el mismo correo.
+
+### Qué se puede modificar
+
+| Dato | ¿Se modifica? | Por qué |
+|------|---------------|---------|
+| `id` | No, nunca | Es la referencia del usuario en las rutas. |
+| Nombre y apellidos | Sí | Para corregir erratas o un cambio de apellido. |
+| Correo | Sí | Puede cambiar de correo. Sigue sin poder repetirse. |
+| DNI o NIE | Sí | Para corregir un documento mal escrito, o si se pasa de NIE a DNI. Se vuelve a validar y sigue sin poder repetirse. |
+| `fecha_alta` | No, nunca | Es la fecha en que se dio de alta. |
+
+Al modificar se aplican las mismas comprobaciones que en el alta.
+
+### Qué es una baja
+
+Dar de baja es **borrar la fila** (`DELETE`). Se hace por `POST` con un botón, nunca con un enlace. Si el usuario no
+existe, la respuesta es 404.
+
+### Comprobaciones
+
+- **En el servidor (Python):** nombre y apellidos no vacíos, el correo con forma de correo y el DNI o NIE válido.
+  Si algo falla, el formulario se vuelve a pintar con el error y con lo que se había escrito (400).
+- **En el navegador:** `dni.js` avisa mientras se escribe si el DNI o NIE está mal, y no deja enviar el formulario.
+  Esto solo ayuda a quien escribe: quien se salte el JavaScript se encuentra la comprobación del servidor.
+
 ## Rutas
 
 | Ruta | Qué hace |
