@@ -3,33 +3,57 @@
 {% block titulo %}Entradas{% endblock %}
 
 {% block contenido %}
-  <section class="hero">
-    <span class="antetitulo">Festival de música</span>
-    <h1>SOINU</h1>
-    <p>Tres días de música en directo. Elige tu entrada y nos vemos delante del escenario.</p>
-  </section>
+  <div class="portada">
+    <section class="reclamo">
+      <span class="antetitulo">Festival de música · 3 días</span>
+      <h1>SOINU</h1>
+      <p class="lema">Sube al monte. Quédate hasta que se apague la última luz.</p>
+      <p class="entradilla">
+        Tres días de conciertos al aire libre en lo alto del monte, con el mar a un lado y la ciudad al otro.
+        Bandas que ya te sabes de memoria y otras que vas a querer descubrir, de la tarde a la madrugada.
+      </p>
 
-  <h2 class="seccion" id="entradas">Entradas</h2>
-  <ul class="tarjetas">
-    {% for e in entradas %}
-      <li class="tarjeta{% if e.plazas_libres == 0 %} agotada{% endif %}">
-        <h2>{{ e.nombre }}</h2>
-        <p>{{ e.descripcion_corta }}</p>
-        <div class="precio">{{ e.precio }} <small>€</small></div>
-        {% if e.plazas_libres == 0 %}
-          <div><span class="etiqueta-agotada">Agotada</span></div>
-        {% else %}
-          <div class="plazas">
-            {% if e.plazas_libres <= e.plazas_totales * 0.1 %}
-              <span class="pocas">¡Últimas {{ e.plazas_libres }}!</span>
-            {% else %}
-              Quedan {{ e.plazas_libres }} de {{ e.plazas_totales }}
-            {% endif %}
-            <div class="medidor"><span style="width: {{ (e.plazas_libres / e.plazas_totales * 100)|round }}%"></span></div>
-          </div>
-          <a class="boton" href="/entradas/{{ e.id }}">Ver y comprar</a>
-        {% endif %}
-      </li>
-    {% endfor %}
-  </ul>
+      <ul class="motivos">
+        <li><div><b>Del atardecer a la madrugada</b><span>Los primeros conciertos empiezan con el sol cayendo sobre el mar, y la noche sigue arriba.</span></div></li>
+        <li><div><b>Sal y vuelve a entrar</b><span>Con la pulsera entras y sales el mismo día las veces que quieras.</span></div></li>
+        <li><div><b>Para todo el mundo</b><span>Plataforma accesible con buena visibilidad, y el acompañante entra gratis.</span></div></li>
+        <li><div><b>Con la cuadrilla</b><span>Hasta 6 entradas por compra: venid juntos y no os perdáis entre el público.</span></div></li>
+      </ul>
+
+      <p class="aviso"><b>Las plazas son limitadas.</b> Cuando se acaban, se acaban.</p>
+    </section>
+
+    <section class="panel-entradas" id="entradas" aria-labelledby="titulo-entradas">
+      <h2 id="titulo-entradas">Entradas</h2>
+      <p class="nota">Precios por persona. Te las enviamos al correo.</p>
+      <ul class="opciones">
+        {% for e in entradas %}
+          <li class="opcion{% if e.plazas_libres == 0 %} agotada{% endif %}">
+            <div>
+              <h3>{{ e.nombre }}</h3>
+              <p>{{ e.descripcion_corta }}</p>
+              {% if e.plazas_libres > 0 %}
+                <div class="plazas">
+                  {% if e.plazas_libres <= e.plazas_totales * 0.1 %}
+                    <span class="pocas">¡Últimas {{ e.plazas_libres }}!</span>
+                  {% else %}
+                    Quedan {{ e.plazas_libres }} de {{ e.plazas_totales }}
+                  {% endif %}
+                  <div class="medidor"><span style="width: {{ (e.plazas_libres / e.plazas_totales * 100)|round }}%"></span></div>
+                </div>
+              {% endif %}
+            </div>
+            <div class="compra">
+              <div class="precio">{{ e.precio }} <small>€</small></div>
+              {% if e.plazas_libres == 0 %}
+                <span class="etiqueta-agotada">Agotada</span>
+              {% else %}
+                <a class="boton pequeno" href="/entradas/{{ e.id }}">Comprar</a>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
 {% endblock %}
