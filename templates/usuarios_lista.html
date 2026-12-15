@@ -1,14 +1,52 @@
 {% extends "base.html" %}
-{% block title %}Directorio de Usuarios (Admin) · SOINU{% endblock %}
+{% block title %}Panel Administración · SOINU Festival{% endblock %}
 
 {% block content %}
+<!-- DASHBOARD DE MÉTRICAS EN VIVO -->
+{% if stats %}
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.15rem; margin-bottom: 1.75rem;" aria-label="Resumen de métricas del festival">
+    <div class="card" style="margin-bottom: 0; padding: 1.4rem; border-top: 5px solid var(--primary);">
+        <small style="color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">Recaudación Total</small>
+        <div class="precio-display" style="font-size: 1.95rem; font-weight: 800; color: var(--primary); margin-top: 0.35rem;">
+            {{ "%.2f"|format(stats.recaudacion_total) }} €
+        </div>
+        <span style="font-size: 0.82rem; color: var(--text-muted);">{{ stats.total_pedidos }} operaciones registradas</span>
+    </div>
+
+    <div class="card" style="margin-bottom: 0; padding: 1.4rem; border-top: 5px solid var(--secondary);">
+        <small style="color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">Entradas Vendidas</small>
+        <div class="precio-display" style="font-size: 1.95rem; font-weight: 800; color: var(--secondary); margin-top: 0.35rem;">
+            {{ stats.entradas_vendidas }}
+        </div>
+        <span style="font-size: 0.82rem; color: var(--text-muted);">Localidades emitidas en taquilla</span>
+    </div>
+
+    <div class="card" style="margin-bottom: 0; padding: 1.4rem; border-top: 5px solid #0284c7;">
+        <small style="color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">Ocupación Estadio</small>
+        <div class="precio-display" style="font-size: 1.95rem; font-weight: 800; color: #0284c7; margin-top: 0.35rem;">
+            {{ stats.ocupacion_pct }} %
+        </div>
+        <span style="font-size: 0.82rem; color: var(--text-muted);">{{ stats.plazas_ocupadas }} / {{ stats.plazas_totales }} plazas cubiertas</span>
+    </div>
+
+    <div class="card" style="margin-bottom: 0; padding: 1.4rem; border-top: 5px solid #f59e0b;">
+        <small style="color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">Cuentas Activas</small>
+        <div class="precio-display" style="font-size: 1.95rem; font-weight: 800; color: #d97706; margin-top: 0.35rem;">
+            {{ usuarios|length }}
+        </div>
+        <span style="font-size: 0.82rem; color: var(--text-muted);">Usuarios verificados en SQLite</span>
+    </div>
+</section>
+{% endif %}
+
 <div class="card">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
         <div>
             <span class="badge-zona" style="margin-bottom: 0.35rem;">PANEL ADMIN · SQLITE</span>
-            <h2 style="margin: 0;">Usuarios Registrados</h2>
+            <h2 style="margin: 0;">Usuarios Registrados y Exportación</h2>
         </div>
         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <a href="/admin/exportar-csv" class="btn btn-secondary">📥 Exportar Ventas (CSV)</a>
             <a href="/usuarios/nuevo" class="btn">+ Registrar Nuevo Usuario</a>
             <form action="/admin/salir" method="post" style="margin: 0;">
                 <button type="submit" class="btn btn-secondary">🔒 Bloquear Admin</button>

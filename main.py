@@ -1,9 +1,11 @@
+import io
+import csv
 import re
 import uuid
 import sqlite3
 from datetime import datetime
 from fastapi import FastAPI, Request, Form, HTTPException
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
@@ -316,6 +318,29 @@ def puede_gestionar_usuario(request: Request, sesion, usuario_id: int) -> bool:
     if es_admin(request):
         return True
     return bool(sesion and sesion.get("modo") == "usuario" and sesion.get("id") == usuario_id)
+
+def obtener_estadisticas_admin():
+    entradas = obtener_entradas()
+    plazas_totales = sum(e["plazas_totales"] for e in entradas)
+    plazas_ocupadas = sum(e["plazas_totales"] - e["plazas_libres"] for e in entradas)
+    porcentaje_ocupacion = round((plazas_ocupadas / plazas_totales) * 100, 1) if plazas_totales else 0.0
+
+    with conectar() as conn:
+        resumen = conn.execute(
+            "SELECT COUNT(*) AS pedidos, COALESCE(SUM(total), 0) AS recaudacion, COALESCE(SUM(cantidad), 0) AS unidades FROM compras"
+        ).fetchone()
+        entradas_vendidas = conn.execute(
+            "SELECT COALESCE(SUM(cantidad), 0) AS total FROM compras WHERE tipo_articulo = 'entrada'"
+        ).fetchone()["total"]
+
+    return {
+        "recaudacion_total": round(float(resumen["recaudacion"]), 2),
+        "total_pedidos": int(resumen["pedidos"]),
+        "entradas_vendidas": int(entradas_vendidas),
+        "ocupacion_pct": porcentaje_ocupacion,
+        "plazas_ocupadas": plazas_ocupadas,
+        "plazas_totales": plazas_totales,
+    }
 
 # --- API JSON ---
 @app.get("/api/entradas")
@@ -694,7 +719,7 @@ def anular_compra(compra_id: int):
         conn.execute("DELETE FROM compras WHERE id = ?", (compra_id,))
     return RedirectResponse(url="/compras", status_code=303)
 
-# --- ACCESO ZONA ADMINISTRACIÓN ---
+# --- ACCESO ZONA ADMINISTRACIÓN Y EXPORTACIÓN CSV ---
 @app.post("/admin/login", response_class=HTMLResponse)
 def admin_login(request: Request, clave: str = Form(...)):
     if clave.strip() == ADMIN_PASS:
@@ -714,6 +739,38 @@ def admin_salir():
     resp.delete_cookie(key="soinu_admin")
     return resp
 
+@app.get("/admin/exportar-csv")
+def exportar_compras_csv(request: Request):
+    if not es_admin(request):
+        raise HTTPException(status_code=403, detail="Acceso exclusivo para administradores")
+
+    with conectar() as conn:
+        filas = conn.execute("SELECT * FROM compras ORDER BY id DESC").fetchall()
+
+    buffer = io.StringIO()
+    buffer.write("\ufeff")
+    writer = csv.writer(buffer, delimiter=";")
+    writer.writerow(["ID", "Localizador", "Tipo", "Concepto", "Cantidad", "Total (EUR)", "Fecha", "Titular", "Correo"])
+    for c in filas:
+        writer.writerow([
+            c["id"],
+            c["codigo"],
+            c["tipo_articulo"],
+            c["tipo_nombre"],
+            c["cantidad"],
+            f"{c['total']:.2f}",
+            c["fecha"],
+            c["nombre_comprador"],
+            c["correo"]
+        ])
+
+    buffer.seek(0)
+    return StreamingResponse(
+        iter([buffer.getvalue()]),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": "attachment; filename=ventas_soinu_2026.csv"}
+    )
+
 # --- PÁGINAS DE USUARIOS / PERFIL (SQLITE PROTEGIDO) ---
 @app.get("/usuarios", response_class=HTMLResponse)
 def listar_usuarios(request: Request):
@@ -726,9 +783,10 @@ def listar_usuarios(request: Request):
         )
     with conectar() as conn:
         usuarios = conn.execute("SELECT * FROM usuarios ORDER BY id DESC").fetchall()
+    stats = obtener_estadisticas_admin()
     return templates.TemplateResponse(
         request, "usuarios_lista.html",
-        {"usuarios": usuarios, "sesion": sesion, "admin": True}
+        {"usuarios": usuarios, "sesion": sesion, "admin": True, "stats": stats}
     )
 
 @app.get("/usuarios/nuevo", response_class=HTMLResponse)
