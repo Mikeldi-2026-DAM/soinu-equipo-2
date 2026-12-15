@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{# La misma plantilla sirve para el alta (usuario vacío) y para editar (usuario = el que se edita) #}
+{% if usuario %}
+  {% set titulo_form = "Modificar usuario" %}
+  {% set destino = "/usuarios/" ~ usuario.id ~ "/editar" %}
+  {% set boton = "Guardar cambios" %}
+  {% set volver = "/usuarios/" ~ usuario.id %}
+{% else %}
+  {% set titulo_form = "Alta de usuario" %}
+  {% set destino = "/usuarios/nuevo" %}
+  {% set boton = "Dar de alta" %}
+  {% set volver = "/usuarios" %}
+{% endif %}
+
+{% block titulo %}{{ titulo_form }}{% endblock %}
+
+{% block contenido %}
+  <h1 class="titulo-pagina">{{ titulo_form }}</h1>
+
+  <div class="dos-columnas">
+    <form class="caja" method="post" action="{{ destino }}">
+      {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+      <label for="nombre">Nombre</label>
+      <input id="nombre" name="nombre" maxlength="60" value="{{ datos.nombre }}" required autocomplete="given-name">
+
+      <label for="apellidos">Apellidos</label>
+      <input id="apellidos" name="apellidos" maxlength="80" value="{{ datos.apellidos }}" required autocomplete="family-name">
+
+      <label for="correo">Correo electrónico</label>
+      <input id="correo" name="correo" type="email" maxlength="120" value="{{ datos.correo }}" required autocomplete="email">
+
+      <label for="documento">DNI o NIE</label>
+      <input id="documento" name="documento" maxlength="12" value="{{ datos.documento }}" required data-dni
+             autocomplete="off" placeholder="12345678Z o X1234567L">
+
+      <button>{{ boton }}</button>
+    </form>
+
+    <div class="caja">
+      <h2 style="font-size: 1.1rem">Para tener en cuenta</h2>
+      <dl>
+        <dt>Correo</dt><dd>Te enviaremos las entradas aquí. No puede estar ya registrado.</dd>
+        <dt>DNI o NIE</dt><dd>Lo comprobamos en la puerta. Tampoco puede estar ya registrado.</dd>
+        {% if usuario %}<dt>Fecha de alta</dt><dd>{{ usuario.fecha_alta|fecha }} (no se cambia)</dd>{% endif %}
+      </dl>
+    </div>
+  </div>
+  <a class="volver" href="{{ volver }}">← Volver</a>
+{% endblock %}

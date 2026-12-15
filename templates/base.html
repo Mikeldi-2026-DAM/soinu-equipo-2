@@ -160,6 +160,29 @@
     @media (max-width: 560px) { .ticket { grid-template-columns: 1fr; } .ticket .talon { border-left: 0; border-top: 2px dashed var(--linea); } }
     .ok { color: var(--verde); font-weight: 700; }
 
+    /* ===== Usuarios ===== */
+    .cabecera-pagina { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .cabecera-pagina .titulo-pagina { margin: 0; }
+    .tabla-caja { padding: .5rem; overflow-x: auto; }
+    .tabla { width: 100%; border-collapse: collapse; }
+    .tabla th { text-align: left; color: var(--suave); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+    .tabla th, .tabla td { padding: .75rem .9rem; border-bottom: 1px solid var(--linea); }
+    .tabla tbody tr:last-child td { border-bottom: 0; }
+    .tabla tbody tr:hover { background: rgba(255, 255, 255, .03); }
+    .tabla a { color: var(--tinta); font-weight: 700; text-decoration: none; }
+    .tabla a:hover { color: var(--rosa); }
+    .tabla .acciones { text-align: right; white-space: nowrap; }
+    .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .03em; }
+    .vacio { color: var(--suave); text-align: center; }
+    .ficha { max-width: 40rem; }
+    .botonera { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1.25rem; }
+    .boton.pequeno, .en-linea button { padding: .45rem .9rem; font-size: .85rem; }
+    .boton.secundario.pequeno { color: var(--tinta); }
+    form.en-linea { display: inline; }
+    .en-linea button { width: auto; margin: 0; }
+    .boton.peligro, button.peligro { background: transparent; color: var(--error); border: 1px solid rgba(255, 107, 107, .5); box-shadow: none; }
+    .boton.peligro:hover, button.peligro:hover { background: rgba(255, 107, 107, .12); filter: none; }
+
     footer { border-top: 1px solid var(--linea); color: var(--suave); text-align: center; padding: 1.5rem; font-size: .9rem; }
 
   </style>
@@ -171,7 +194,7 @@
         <span class="eq" aria-hidden="true"><span></span><span></span><span></span></span>
         <b>SOINU<i>.</i></b>
       </a>
-      <nav class="menu"><a href="/#entradas">Entradas</a><a href="/comprar">Comprar</a></nav>
+      <nav class="menu"><a href="/#entradas">Entradas</a><a href="/comprar">Comprar</a><a href="/usuarios">Usuarios</a></nav>
     </div>
   </header>
   <main>

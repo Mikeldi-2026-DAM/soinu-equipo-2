@@ -256,6 +256,121 @@ def confirmacion(request: Request, compra_id: str):
     return templates.TemplateResponse(request, "confirmacion.html", {"compra": compra, "entrada": entrada})
 
 
+# ---------- USUARIOS (en SQLite) ----------
+
+LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE"
+
+
+def documento_valido(documento):
+    """DNI (8 cifras y letra) o NIE (X, Y o Z, 7 cifras y letra): la misma regla que static/dni.js."""
+    if re.fullmatch(r"[XYZ]\d{7}[A-Z]", documento):
+        numero = int(str("XYZ".index(documento[0])) + documento[1:8])  # la inicial cuenta como 0, 1 o 2
+    elif re.fullmatch(r"\d{8}[A-Z]", documento):
+        numero = int(documento[:8])
+    else:
+        return False
+    return documento[8] == LETRAS_DNI[numero % 23]
+
+
+def limpiar_usuario(nombre, apellidos, correo, documento):
+    """Como se guarda: sin espacios de más, el correo en minúsculas y el documento en mayúsculas y sin espacios."""
+    return {
+        "nombre": nombre.strip(),
+        "apellidos": apellidos.strip(),
+        "correo": correo.strip().lower(),
+        "documento": re.sub(r"\s+", "", documento).upper(),
+    }
+
+
+def error_usuario(datos):
+    """El primer problema de los datos, o None si están bien."""
+    if not 1 <= len(datos["nombre"]) <= 60:
+        return "Escribe el nombre (máximo 60 caracteres)."
+    if not 1 <= len(datos["apellidos"]) <= 80:
+        return "Escribe los apellidos (máximo 80 caracteres)."
+    if len(datos["correo"]) > 120 or not re.fullmatch(PATRON_CORREO, datos["correo"]):
+        return "Ese correo no es válido. Ejemplo: nombre@dominio.com"
+    if not documento_valido(datos["documento"]):
+        return "El DNI o NIE no es válido: revisa las cifras y la letra."
+    return None
+
+
+def aviso_repetido(error):
+    """Traduce el IntegrityError de UNIQUE a un aviso para el formulario."""
+    if "usuarios.correo" in str(error):
+        return "Ya hay un usuario con ese correo."
+    if "usuarios.documento" in str(error):
+        return "Ya hay un usuario con ese DNI o NIE."
+    return "Esos datos ya están registrados."
+
+
+def leer_usuario(usuario_id):
+    if usuario_id is None:
+        return None
+    with conectar() as con:
+        fila = con.execute("SELECT * FROM usuarios WHERE id = ?", (usuario_id,)).fetchone()
+    return dict(fila) if fila else None
+
+
+def no_existe_usuario(request):
+    return pagina_error(request, "Ese usuario no existe", "No hay ningún usuario con ese número.")
+
+
+def formulario_usuario(request, datos, usuario=None, error=None, codigo=200):
+    """La misma plantilla para el alta (usuario=None) y para editar (usuario = el que se edita)."""
+    return templates.TemplateResponse(
+        request, "usuario_form.html", {"datos": datos, "usuario": usuario, "error": error}, status_code=codigo
+    )
+
+
+def fecha(texto):
+    """«2026-12-01T09:05:00» → «01/12/2026 09:05»"""
+    return datetime.fromisoformat(texto).strftime("%d/%m/%Y %H:%M")
+
+
+templates.env.filters["fecha"] = fecha
+
+
+@app.get("/usuarios", response_class=HTMLResponse)
+def lista_usuarios(request: Request):
+    with conectar() as con:
+        usuarios = con.execute("SELECT * FROM usuarios ORDER BY apellidos, nombre").fetchall()
+    return templates.TemplateResponse(request, "usuarios.html", {"usuarios": usuarios})
+
+
+# /usuarios/nuevo va antes que /usuarios/{usuario_id}: si no, «nuevo» se tomaría por un id
+@app.get("/usuarios/nuevo", response_class=HTMLResponse)
+def nuevo_usuario(request: Request):
+    return formulario_usuario(request, limpiar_usuario("", "", "", ""))
+
+
+@app.post("/usuarios/nuevo", response_class=HTMLResponse)
+def alta_usuario(request: Request, nombre: str = Form(""), apellidos: str = Form(""),
+                 correo: str = Form(""), documento: str = Form("")):
+    datos = limpiar_usuario(nombre, apellidos, correo, documento)
+    error = error_usuario(datos)
+    if error is None:
+        try:
+            with conectar() as con:
+                cur = con.execute(
+                    "INSERT INTO usuarios (nombre, apellidos, correo, documento, fecha_alta) VALUES (?, ?, ?, ?, ?)",
+                    (datos["nombre"], datos["apellidos"], datos["correo"], datos["documento"],
+                     datetime.now().isoformat(timespec="seconds")),  # la fecha de alta la pone el servidor
+                )
+            return RedirectResponse(f"/usuarios/{cur.lastrowid}", status_code=303)
+        except sqlite3.IntegrityError as e:
+            error = aviso_repetido(e)
+    return formulario_usuario(request, datos, error=error, codigo=400)
+
+
+@app.get("/usuarios/{usuario_id}", response_class=HTMLResponse)
+def ficha_usuario(request: Request, usuario_id: str):
+    usuario = leer_usuario(a_entero(usuario_id))
+    if usuario is None:
+        return no_existe_usuario(request)
+    return templates.TemplateResponse(request, "usuario.html", {"usuario": usuario})
+
+
 # ---------- PRUEBA (en tu ordenador: python main.py) ----------
 if __name__ == "__main__":
     from aula import Cliente
