@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block titulo %}Usuarios{% endblock %}
+
+{% block contenido %}
+  <div class="cabecera-pagina">
+    <h1 class="titulo-pagina">Usuarios</h1>
+    <a class="boton" href="/usuarios/nuevo">Dar de alta</a>
+  </div>
+
+  {% if usuarios %}
+    <div class="caja tabla-caja">
+      <table class="tabla">
+        <thead>
+          <tr><th>Nombre</th><th>Apellidos</th><th>Correo</th><th>DNI o NIE</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for u in usuarios %}
+            <tr>
+              <td><a href="/usuarios/{{ u.id }}">{{ u.nombre }}</a></td>
+              <td>{{ u.apellidos }}</td>
+              <td>{{ u.correo }}</td>
+              <td class="mono">{{ u.documento }}</td>
+              <td class="acciones">
+                <a class="boton secundario pequeno" href="/usuarios/{{ u.id }}/editar">Editar</a>
+                <form class="en-linea" method="post" action="/usuarios/{{ u.id }}/borrar"
+                      data-confirmar="¿Dar de baja a {{ u.nombre }} {{ u.apellidos }}?">
+                  <button class="peligro">Dar de baja</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="caja vacio">Todavía no hay usuarios. <a href="/usuarios/nuevo">Da de alta el primero</a>.</p>
+  {% endif %}
+{% endblock %}

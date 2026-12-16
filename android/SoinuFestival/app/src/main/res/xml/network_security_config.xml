@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La web de SOINU va por http (sin https) mientras se prueba en clase, y la IP del
+     ordenador cambia según la red: por eso se permite http con cualquier dirección.
+     Cuando la web tenga https y dominio propio, hay que quitar esto. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

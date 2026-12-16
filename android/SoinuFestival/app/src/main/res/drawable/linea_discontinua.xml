@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Línea de puntos entre la entrada y el talón, como un ticket de verdad -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="line">
+    <stroke android:width="2dp" android:color="@color/linea" android:dashWidth="7dp" android:dashGap="6dp" />
+</shape>
