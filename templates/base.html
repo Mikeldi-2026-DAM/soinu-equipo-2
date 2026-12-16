@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
   <!-- Validador de DNI/NIE: comprueba los <input data-dni> mientras se escribe (el servidor lo vuelve a comprobar) -->
   <script src="/static/dni.js" defer></script>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <style>
     /* ===== Colores y tipografía de SOINU: si cambian, se cambian solo aquí ===== */
     :root {
@@ -286,6 +287,123 @@
     footer .credito a { color: inherit; }
     footer { background: rgba(255, 255, 255, .6); border-top: 1px solid var(--linea); color: var(--suave); text-align: center; padding: 1.5rem; font-size: .9rem; }
 
+    /* ================= Toques de festival ================= */
+
+    /* Páginas interiores: la foto del escenario arriba, oscura, y se aclara hacia abajo para leer las tarjetas */
+    body:not(.pagina-portada) {
+      background:
+        linear-gradient(180deg, rgba(8, 16, 22, .62) 0, rgba(8, 16, 22, .38) 8rem, rgba(243, 246, 244, .8) 19rem, rgba(243, 246, 244, .9) 100%),
+        url("/static/fondo.jpg?v=2") center 40% / cover no-repeat,
+        #2b2a2e;
+      background-attachment: fixed;
+    }
+    body:not(.pagina-portada) .titulo-pagina { color: #fff; text-shadow: 0 2px 14px rgba(0, 0, 0, .5); letter-spacing: .01em; }
+    body:not(.pagina-portada) .volver { color: var(--tinta); font-weight: 500; }
+    .ok { display: inline-block; background: rgba(255, 255, 255, .92); border-radius: 99px; padding: .45rem 1rem; box-shadow: 0 .5rem 1.2rem -.8rem rgba(18, 44, 58, .5); }
+
+    /* Cabecera: la compra destacada como botón, y el menú con subrayado de color */
+    .menu { display: flex; align-items: center; gap: 1.4rem; }
+    .menu a { margin-left: 0; position: relative; padding: .3rem 0; }
+    .menu a:not(.cta)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--degradado); transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
+    .menu a:not(.cta):hover::after { transform: scaleX(1); }
+    .menu a.cta { color: #fff; background: var(--degradado); border-radius: 99px; padding: .5rem 1.1rem; font-weight: 700; box-shadow: 0 .4rem 1.2rem -.5rem var(--rosa); transition: transform .2s ease, box-shadow .2s ease; }
+    .menu a.cta:hover { color: #fff; transform: translateY(-1px); box-shadow: 0 .6rem 1.4rem -.5rem var(--rosa); }
+
+    @media (max-width: 760px) { .menu { display: flex; } .menu a:not(.cta) { display: none; } .menu a.cta { padding: .45rem .9rem; font-size: .9rem; } }
+    /* Botones: un poco de vida al pasar por encima */
+    .boton, button { transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; }
+    .boton:not(.secundario):not(.peligro):hover, button:not(.peligro):hover { transform: translateY(-2px); box-shadow: 0 .9rem 1.8rem -.7rem var(--rosa); }
+
+    /* Etiqueta de la portada: oscura y con un punto "en directo" que late */
+    .reclamo .antetitulo { background: rgba(10, 14, 18, .45); color: #fff; border-color: rgba(255, 255, 255, .28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    .reclamo .antetitulo::before { content: ""; display: inline-block; width: .5rem; height: .5rem; margin-right: .6rem; border-radius: 50%; background: #ff5a3c; vertical-align: .08em; box-shadow: 0 0 0 0 rgba(255, 90, 60, .7); animation: latido 1.8s ease-out infinite; }
+    @keyframes latido { 0% { box-shadow: 0 0 0 0 rgba(255, 90, 60, .7); } 70%, 100% { box-shadow: 0 0 0 .55rem rgba(255, 90, 60, 0); } }
+
+    /* Tarjetas de entradas: se levantan y brillan con su color al pasar por encima */
+    .opcion { transition: transform .25s ease, box-shadow .25s ease; }
+    .opcion:not(.agotada):hover { transform: translateX(-4px); box-shadow: 0 1rem 2rem -1rem var(--color), 0 .6rem 1.4rem -.9rem rgba(18, 44, 58, .45); }
+    .caja { transition: box-shadow .25s ease; }
+
+    /* Entrada de la portada: el texto y las tarjetas aparecen escalonados al cargar */
+    @keyframes aparece { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .reclamo > *, .panel-entradas > *, .opcion { animation: aparece .7s cubic-bezier(.2, .7, .2, 1) both; }
+    .reclamo > :nth-child(2) { animation-delay: .08s; } .reclamo > :nth-child(3) { animation-delay: .16s; }
+    .reclamo > :nth-child(4) { animation-delay: .24s; } .reclamo > :nth-child(5) { animation-delay: .32s; } .reclamo > :nth-child(6) { animation-delay: .4s; }
+    .opcion:nth-child(1) { animation-delay: .2s; } .opcion:nth-child(2) { animation-delay: .3s; } .opcion:nth-child(3) { animation-delay: .4s; } .opcion:nth-child(4) { animation-delay: .5s; }
+
+    /* Pie oscuro, como el escenario de noche, con una línea de color arriba */
+    footer { background: #12161a; color: rgba(255, 255, 255, .7); border-top: 0; position: relative; }
+    footer::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--rosa), var(--naranja), var(--violeta), var(--cian)); }
+    footer .credito a { color: rgba(255, 255, 255, .85); }
+
+    /* ===== Portada: cuenta atrás y enlace al cartel ===== */
+    .cuenta { align-self: stretch; display: flex; align-items: center; gap: 1.25rem; margin: 0 0 clamp(.75rem, 2.2vh, 1.5rem); }
+    /* Cinta con los nombres del cartel pasando de derecha a izquierda, que se funde en los bordes */
+    .cinta { flex: 1; min-width: 0; overflow: hidden; padding: .55rem 0; border-block: 1px solid rgba(255, 255, 255, .25);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+    .cinta-pista { display: flex; width: max-content; animation: cinta 45s linear infinite; }
+    .cinta:hover .cinta-pista { animation-play-state: paused; }
+    .cinta-tramo { display: flex; flex-shrink: 0; }
+    .cinta-tramo span { font-family: var(--letra-titulo); font-weight: 700; text-transform: uppercase; font-size: .85rem; letter-spacing: .04em; white-space: nowrap; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+    .cinta-tramo span::after { content: "✦"; color: #ffb02e; margin: 0 .9rem; }
+    @keyframes cinta { to { transform: translateX(-50%); } }
+    .boton.secundario.claro { white-space: nowrap; color: #fff; border-color: rgba(255, 255, 255, .55); background: rgba(10, 14, 18, .35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); padding: .6rem 1.2rem; }
+    .boton.secundario.claro:hover { background: rgba(255, 255, 255, .15); transform: translateY(-2px); }
+    .reclamo .aviso { margin-top: 0; }
+
+    /* ===== Cartel ===== */
+    .subtitulo-pagina { color: rgba(255, 255, 255, .92); text-shadow: 0 1px 8px rgba(0, 0, 0, .5); font-weight: 500; margin: -.4rem 0 1.5rem; }
+    .dia-cartel { --color: var(--rosa); display: grid; grid-template-columns: 1.15fr 1fr; gap: 2rem; margin-bottom: 1.25rem; position: relative; overflow: hidden; scroll-margin-top: 5rem; }
+    .dia-cartel::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--color); }
+    .color-naranja { --color: var(--naranja); } .color-cian { --color: var(--cian); }
+    .dia-nombre { font-family: var(--letra-titulo); font-weight: 900; text-transform: uppercase; letter-spacing: .08em; font-size: 1.05rem; color: var(--color); margin: 0 0 .9rem; }
+    .dia-nombre span { color: var(--suave); font-weight: 500; letter-spacing: .04em; margin-left: .4rem; text-transform: none; font-family: var(--letra-texto); }
+    .cabezas { margin: 0 0 1rem; display: flex; flex-direction: column; gap: .15rem; }
+    .cabezas span { font-family: var(--letra-titulo); font-weight: 900; text-transform: uppercase; font-size: clamp(1.7rem, 3.6vw, 2.6rem); line-height: 1.02; letter-spacing: .01em; }
+    .cabezas span:first-child { background: linear-gradient(100deg, var(--color), var(--tinta) 140%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .resto { margin: 0; font-family: var(--letra-titulo); font-weight: 700; text-transform: uppercase; font-size: 1rem; line-height: 1.7; color: var(--tinta); }
+    .resto span:not(:last-child)::after { content: " ✦ "; color: var(--color); font-size: .75em; }
+    .horario { list-style: none; margin: 0; padding: 0; align-self: center; }
+    .horario li { display: grid; grid-template-columns: 3.4rem 1fr auto; gap: .75rem; align-items: center; padding: .5rem 0; border-bottom: 1px dashed var(--linea); }
+    .horario li:last-child { border-bottom: 0; }
+    .horario time { font-family: var(--letra-titulo); font-weight: 700; font-size: .9rem; color: var(--color); }
+    .horario small { color: var(--suave); margin-left: .3rem; }
+    .escenario { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; border-radius: 99px; padding: .2rem .6rem; }
+    .escenario-monte { background: rgba(217, 72, 42, .1); color: var(--rosa); }
+    .escenario-carpa { background: rgba(31, 123, 171, .1); color: var(--cian); }
+    .nota-cartel { color: var(--suave); font-size: .9rem; text-align: center; }
+    @media (max-width: 760px) { .dia-cartel { grid-template-columns: 1fr; gap: 1.25rem; } }
+
+    /* ===== Información ===== */
+    .rejilla-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    @media (max-width: 760px) { .rejilla-info { grid-template-columns: 1fr; } }
+    .info-bloque h2 { font-size: 1.2rem; margin-bottom: .75rem; display: flex; align-items: center; gap: .5rem; }
+    .info-bloque .icono { font-size: 1.3rem; }
+    .info-bloque dl { margin: .5rem 0 1rem; }
+    .info-bloque p { margin: .5rem 0 0; color: var(--suave); }
+    .info-bloque ul { margin: 0; padding-left: 1.1rem; }
+    .info-bloque li { margin: .35rem 0; }
+    .info-bloque li::marker { color: var(--rosa); }
+    .lista-si, .lista-no { list-style: none; padding-left: 0 !important; }
+    .lista-si li::before { content: "✓"; color: var(--verde); font-weight: 700; margin-right: .5rem; }
+    .lista-no { margin-top: .75rem !important; }
+    .lista-no li::before { content: "✕"; color: var(--error); font-weight: 700; margin-right: .5rem; }
+    .titulo-seccion { font-size: 1.5rem; margin: 2.25rem 0 1rem; }
+    .preguntas { padding: .5rem 1.5rem; }
+    .preguntas details { border-bottom: 1px solid var(--linea); }
+    .preguntas details:last-child { border-bottom: 0; }
+    .preguntas summary { cursor: pointer; list-style: none; padding: 1rem 0; font-weight: 700; display: flex; justify-content: space-between; gap: 1rem; }
+    .preguntas summary::-webkit-details-marker { display: none; }
+    .preguntas summary::after { content: "+"; font-family: var(--letra-titulo); color: var(--rosa); font-size: 1.2rem; line-height: 1; transition: transform .2s ease; }
+    .preguntas details[open] summary::after { transform: rotate(45deg); }
+    .preguntas details p { margin: 0 0 1rem; color: var(--suave); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reclamo > *, .panel-entradas > *, .opcion { animation: none; }
+      .reclamo .antetitulo::before { animation: none; }
+      .opcion, .boton, button, .menu a.cta { transition: none; }
+      .cinta-pista { animation: none; }
+    }
   </style>
 </head>
 <body class="{% block clase_body %}{% endblock %}">
@@ -295,7 +413,7 @@
         <span class="eq" aria-hidden="true"><span></span><span></span><span></span></span>
         <b>SOINU<i>.</i></b>
       </a>
-      <nav class="menu"><a href="/#entradas">Entradas</a><a href="/comprar">Comprar</a><a href="/usuarios">Usuarios</a></nav>
+      <nav class="menu"><a href="/cartel">Cartel</a><a href="/info">Info</a><a href="/#entradas">Entradas</a><a href="/usuarios">Usuarios</a><a class="cta" href="/comprar">Comprar entradas</a></nav>
     </div>
   </header>
   <main>

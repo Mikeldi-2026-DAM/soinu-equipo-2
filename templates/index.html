@@ -21,6 +21,19 @@
         <li><div><b>Con la cuadrilla</b><span>Hasta 6 entradas por compra: venid juntos y no os perdáis entre el público.</span></div></li>
       </ul>
 
+      <div class="cuenta">
+        {# Cinta con los grupos: la lista va dos veces seguidas para que el bucle no tenga saltos #}
+        <div class="cinta" aria-label="Algunos grupos del cartel">
+          <div class="cinta-pista">
+            {% for vuelta in range(2) %}
+              <span class="cinta-tramo"{% if vuelta %} aria-hidden="true"{% endif %}>
+                {% for g in grupos %}<span>{{ g }}</span>{% endfor %}
+              </span>
+            {% endfor %}
+          </div>
+        </div>
+        <a class="boton secundario claro" href="/cartel">Ver el cartel →</a>
+      </div>
       <p class="aviso"><b>Las plazas son limitadas.</b> Cuando se acaban, se acaban.</p>
     </section>
 

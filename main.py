@@ -193,9 +193,72 @@ def a_entero(texto):
     return int(texto) if texto.isdigit() else None
 
 
+# ---------- El festival: fechas, cartel e información (todo inventado) ----------
+
+# Cada día del cartel: los cabezas de cartel salen en grande y el resto por orden de hora.
+# "escenario": Monte (el grande, al aire libre) o Carpa (la pequeña, bajo techo).
+CARTEL = [
+    {
+        "dia": "Viernes", "color": "rosa",
+        "grupos": [
+            {"nombre": "Los Faros del Norte", "estilo": "Indie rock", "hora": "23:30", "escenario": "Monte", "cabeza": True},
+            {"nombre": "Marea Eléctrica", "estilo": "Electrónica", "hora": "01:30", "escenario": "Monte", "cabeza": True},
+            {"nombre": "La Niebla", "estilo": "Folk", "hora": "18:30", "escenario": "Carpa"},
+            {"nombre": "Hondartza Club", "estilo": "Surf rock", "hora": "20:00", "escenario": "Monte"},
+            {"nombre": "Ane Lur", "estilo": "Pop", "hora": "21:30", "escenario": "Monte"},
+            {"nombre": "Txori Beltza", "estilo": "Post-punk", "hora": "22:30", "escenario": "Carpa"},
+            {"nombre": "Neón Atlántico", "estilo": "Synth-pop", "hora": "00:30", "escenario": "Carpa"},
+            {"nombre": "Kresal", "estilo": "DJ set", "hora": "02:45", "escenario": "Carpa"},
+        ],
+    },
+    {
+        "dia": "Sábado", "color": "naranja",
+        "grupos": [
+            {"nombre": "Gaueko", "estilo": "Rock", "hora": "23:30", "escenario": "Monte", "cabeza": True},
+            {"nombre": "Vértigo Azul", "estilo": "Indie pop", "hora": "21:45", "escenario": "Monte", "cabeza": True},
+            {"nombre": "Pólvora Suave", "estilo": "Soul", "hora": "19:00", "escenario": "Carpa"},
+            {"nombre": "Las Gaviotas Ruidosas", "estilo": "Garage", "hora": "20:15", "escenario": "Monte"},
+            {"nombre": "Ilargi Gorria", "estilo": "Rap", "hora": "22:45", "escenario": "Carpa"},
+            {"nombre": "Itsaso Beltz", "estilo": "Darkwave", "hora": "00:15", "escenario": "Carpa"},
+            {"nombre": "Cumbre Sonora", "estilo": "Cumbia electrónica", "hora": "01:15", "escenario": "Monte"},
+            {"nombre": "Erreka", "estilo": "DJ set", "hora": "02:45", "escenario": "Carpa"},
+        ],
+    },
+    {
+        "dia": "Domingo", "color": "cian",
+        "grupos": [
+            {"nombre": "Sirenas de Hormigón", "estilo": "Rock", "hora": "22:30", "escenario": "Monte", "cabeza": True},
+            {"nombre": "Mendi Gaua", "estilo": "Electrónica", "hora": "00:30", "escenario": "Monte", "cabeza": True},
+            {"nombre": "Zirimiri", "estilo": "Shoegaze", "hora": "18:00", "escenario": "Carpa"},
+            {"nombre": "Brisa Kalima", "estilo": "Pop", "hora": "19:00", "escenario": "Monte"},
+            {"nombre": "Polaroid Fantasma", "estilo": "Indie", "hora": "20:30", "escenario": "Monte"},
+            {"nombre": "Txistularis del Futuro", "estilo": "Folk electrónico", "hora": "21:30", "escenario": "Carpa"},
+            {"nombre": "Bat, Bi, Hiru!", "estilo": "Punk", "hora": "23:30", "escenario": "Carpa"},
+            {"nombre": "Azken Argia", "estilo": "DJ set de cierre", "hora": "01:45", "escenario": "Carpa"},
+        ],
+    },
+]
+
+
+def grupos_del_cartel():
+    """Todos los nombres del cartel, primero los cabezas de cartel, para la cinta de la portada."""
+    todos = [g for dia in CARTEL for g in dia["grupos"]]
+    return [g["nombre"] for g in todos if g.get("cabeza")] + [g["nombre"] for g in todos if not g.get("cabeza")]
+
+
 @app.get("/", response_class=HTMLResponse)
 def portada(request: Request):
-    return templates.TemplateResponse(request, "index.html", {"entradas": ENTRADAS})
+    return templates.TemplateResponse(request, "index.html", {"entradas": ENTRADAS, "grupos": grupos_del_cartel()})
+
+
+@app.get("/cartel", response_class=HTMLResponse)
+def pagina_cartel(request: Request):
+    return templates.TemplateResponse(request, "cartel.html", {"cartel": CARTEL})
+
+
+@app.get("/info", response_class=HTMLResponse)
+def pagina_info(request: Request):
+    return templates.TemplateResponse(request, "info.html", {})
 
 
 @app.get("/entradas/{entrada_id}", response_class=HTMLResponse)

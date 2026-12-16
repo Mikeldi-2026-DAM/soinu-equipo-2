@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block titulo %}Información{% endblock %}
+
+{% block contenido %}
+  <h1 class="titulo-pagina">Antes de subir</h1>
+  <p class="subtitulo-pagina">Todo lo que necesitas saber para disfrutar los tres días sin sorpresas.</p>
+
+  <div class="rejilla-info">
+    <section class="caja info-bloque">
+      <h2><span class="icono" aria-hidden="true">🕔</span> Horarios</h2>
+      <dl>
+        <dt>Puertas</dt><dd>17:30</dd>
+        <dt>Primer concierto</dt><dd>18:00</dd>
+        <dt>Último concierto</dt><dd>hacia las 03:30</dd>
+        <dt>Cierre del recinto</dt><dd>04:00</dd>
+      </dl>
+      <p>Con la pulsera puedes salir y volver a entrar el mismo día las veces que quieras.</p>
+    </section>
+
+    <section class="caja info-bloque">
+      <h2><span class="icono" aria-hidden="true">🚌</span> Cómo llegar</h2>
+      <ul>
+        <li><b>Lanzadera desde el centro:</b> cada 10 minutos de 17:00 a 04:30. Ida y vuelta, 3 €.</li>
+        <li><b>Andando:</b> unos 40 minutos de subida por el camino del monte, señalizado y con luz por la noche.</li>
+        <li><b>En bici:</b> aparcamiento vigilado y gratuito junto a la entrada.</li>
+        <li><b>En coche:</b> arriba no hay sitio para aparcar. Deja el coche abajo y sube en la lanzadera.</li>
+      </ul>
+    </section>
+
+    <section class="caja info-bloque">
+      <h2><span class="icono" aria-hidden="true">🎒</span> Qué llevar</h2>
+      <ul class="lista-si">
+        <li>La entrada en el móvil y el DNI</li>
+        <li>Chubasquero: en el monte el tiempo cambia rápido</li>
+        <li>Crema solar y gorra para las primeras horas</li>
+        <li>Una botella vacía: hay fuentes de agua gratis</li>
+      </ul>
+      <ul class="lista-no">
+        <li>Vidrio, latas ni comida de fuera</li>
+        <li>Sillas, paraguas grandes ni drones</li>
+      </ul>
+    </section>
+
+    <section class="caja info-bloque">
+      <h2><span class="icono" aria-hidden="true">♻️</span> Monte limpio</h2>
+      <p>Usamos vasos reutilizables: el primero cuesta 1 € y te lo devolvemos al dejarlo en cualquier barra.</p>
+      <p>Dentro se paga con la pulsera, que recargas en la entrada o en la web. Lo que no gastes te lo devolvemos después del festival.</p>
+    </section>
+  </div>
+
+  <h2 class="titulo-seccion">Preguntas frecuentes</h2>
+  <div class="caja preguntas">
+    <details>
+      <summary>¿Pueden venir menores?</summary>
+      <p>A partir de 16 años, con una autorización firmada por su madre, padre o tutor. Los menores de 16 pueden entrar acompañados de un adulto responsable.</p>
+    </details>
+    <details>
+      <summary>¿Qué pasa si llueve?</summary>
+      <p>El festival sigue con lluvia. Solo se pararía un concierto si hubiera tormenta eléctrica, y se recuperaría más tarde si da tiempo.</p>
+    </details>
+    <details>
+      <summary>¿Puedo cambiar el día de mi entrada?</summary>
+      <p>Sí. Las entradas de un día no tienen día fijo: eliges cuál usar al entrar.</p>
+    </details>
+    <details>
+      <summary>¿Me devolvéis el dinero si no puedo ir?</summary>
+      <p>Hasta 30 días antes del festival te devolvemos el importe entero. Después ya no, pero puedes pasar la entrada a otra persona cambiando el nombre.</p>
+    </details>
+    <details>
+      <summary>¿Cómo es la zona accesible?</summary>
+      <p>Una plataforma elevada frente al escenario Monte, con rampa, aseos adaptados al lado y sitio para el acompañante, que entra gratis.</p>
+    </details>
+  </div>
+
+  <p style="margin-top: 1.5rem"><a class="boton" href="/comprar">Comprar entradas</a> <a class="boton secundario" href="/cartel">Ver el cartel</a></p>
+{% endblock %}

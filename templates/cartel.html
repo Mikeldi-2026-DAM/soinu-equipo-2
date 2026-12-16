@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block titulo %}Cartel{% endblock %}
+
+{% block contenido %}
+  <div class="cabecera-pagina">
+    <h1 class="titulo-pagina">Cartel</h1>
+    <a class="boton" href="/comprar">Comprar entradas</a>
+  </div>
+  <p class="subtitulo-pagina">24 conciertos · 2 escenarios · 3 días en lo alto del monte</p>
+
+  {% for dia in cartel %}
+    {% set cabezas = dia.grupos | selectattr("cabeza") | list %}
+    {% set resto = dia.grupos | rejectattr("cabeza") | list %}
+    <section class="dia-cartel caja color-{{ dia.color }}" id="{{ dia.dia | lower }}">
+      <div class="cartel-poster">
+        <p class="dia-nombre">{{ dia.dia }}</p>
+        <p class="cabezas">
+          {% for g in cabezas %}<span>{{ g.nombre }}</span>{% endfor %}
+        </p>
+        <p class="resto">
+          {% for g in resto %}<span>{{ g.nombre }}</span>{% endfor %}
+        </p>
+      </div>
+
+      <ol class="horario" aria-label="Horario del {{ dia.dia | lower }}">
+        {# Los conciertos de después de medianoche (00:00–05:59) van al final del día #}
+        {% for g in (dia.grupos | selectattr("hora", ">=", "06") | sort(attribute="hora") | list) + (dia.grupos | selectattr("hora", "<", "06") | sort(attribute="hora") | list) %}
+          <li>
+            <time>{{ g.hora }}</time>
+            <span class="quien"><b>{{ g.nombre }}</b> <small>{{ g.estilo }}</small></span>
+            <span class="escenario escenario-{{ g.escenario | lower }}">{{ g.escenario }}</span>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endfor %}
+
+  <p class="nota-cartel">Los horarios pueden cambiar hasta una semana antes del festival. Si cambian, te avisamos por correo.</p>
+{% endblock %}
