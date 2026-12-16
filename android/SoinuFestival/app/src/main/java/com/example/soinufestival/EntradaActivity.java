@@ -43,6 +43,7 @@ public class EntradaActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Api.iniciar(this);
         EdgeToEdge.enable(this);
         binding = ActivityEntradaBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());

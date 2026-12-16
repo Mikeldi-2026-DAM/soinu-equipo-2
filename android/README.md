@@ -10,9 +10,18 @@ Si la web no responde, enseña entradas de ejemplo.
 
 ## Probarla
 
-1. Arranca la web: `uvicorn main:app --reload` (puerto 8000).
-2. Abre la app en el emulador. La primera vez pide permiso de red local (Android 17): **Permitir**.
+1. Arranca la web escuchando en toda la red, no solo en el ordenador:
 
-En el emulador, el PC es `10.0.2.2`. En un móvil de verdad, cambia `BASE` en
-`app/src/main/java/com/example/soinufestival/datos/Api.java` por la IP del PC en la wifi
-y añádela en `app/src/main/res/xml/network_security_config.xml`.
+   ```
+   uvicorn main:app --reload --host 0.0.0.0
+   ```
+
+   La primera vez Windows pregunta si deja a Python usar la red: hay que permitirlo
+   (en «Redes privadas» o en la del aula).
+2. Abre la app. La primera vez pide permiso de red local (Android 17): **Permitir**.
+3. Si no conecta, ve a **Info → Conexión con la web**, escribe la IP del ordenador
+   (en Windows: `ipconfig`, «Dirección IPv4») y pulsa **Guardar y probar**.
+   El móvil tiene que estar en la misma red que el ordenador.
+
+En el emulador la app usa sola `http://10.0.2.2:8000` (el ordenador visto desde el emulador).
+En un móvil empieza con `http://172.16.2.113:8000` (el ordenador de clase de Eder).

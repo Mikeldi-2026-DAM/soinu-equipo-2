@@ -10,6 +10,10 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.text.InputType;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -18,7 +22,11 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.soinufestival.databinding.FragmentPaginaBinding;
+import com.example.soinufestival.datos.Api;
+import com.example.soinufestival.datos.Entrada;
 import com.google.android.material.card.MaterialCardView;
+
+import java.util.List;
 
 /** «Antes de subir»: horarios, cómo llegar, qué llevar y preguntas frecuentes (lo mismo que /info de la web). */
 public class InfoFragment extends Fragment implements MainActivity.ArribaDelTodo {
@@ -79,6 +87,7 @@ public class InfoFragment extends Fragment implements MainActivity.ArribaDelTodo
         pregunta(faq, "¿Cómo es la zona accesible?", "Una plataforma elevada frente al escenario Monte, con rampa, aseos adaptados al lado y sitio para el acompañante, que entra gratis.");
 
         botones();
+        servidor();
     }
 
     @Override
@@ -216,6 +225,65 @@ public class InfoFragment extends Fragment implements MainActivity.ArribaDelTodo
         fila.addView(comprar, lp);
         fila.addView(cartel);
         binding.contenido.addView(fila);
+    }
+
+    /** Dónde está la web: en clase la IP del ordenador cambia, así que se puede escribir aquí. */
+    private void servidor() {
+        View hueco = new View(requireContext());
+        binding.contenido.addView(hueco, new LinearLayout.LayoutParams(1, Estilo.dp(requireContext(), 24)));
+
+        LinearLayout caja = caja("🔌", "Conexión con la web");
+        parrafo(caja, "La app pide las entradas a la web de SOINU. Escribe la IP del ordenador donde está "
+                + "uvicorn (con --host 0.0.0.0) y pulsa «Guardar y probar». El móvil tiene que estar en la misma red.");
+
+        EditText campo = new EditText(requireContext(), null, 0, R.style.Soinu_Campo);
+        campo.setText(Api.base());
+        campo.setHint("http://172.16.2.113:8000");
+        campo.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        campo.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        LinearLayout.LayoutParams lpCampo = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpCampo.topMargin = Estilo.dp(requireContext(), 8);
+        caja.addView(campo, lpCampo);
+
+        TextView estado = texto("", R.color.suave, 14);
+        estado.setPadding(0, Estilo.dp(requireContext(), 10), 0, 0);
+
+        TextView probar = new TextView(requireContext(), null, 0, R.style.Soinu_Boton);
+        probar.setText("Guardar y probar");
+        LinearLayout.LayoutParams lpBoton = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpBoton.topMargin = Estilo.dp(requireContext(), 12);
+        caja.addView(probar, lpBoton);
+        caja.addView(estado);
+
+        Runnable guardar = () -> {
+            String direccion = Api.cambiarBase(requireContext(), campo.getText().toString());
+            campo.setText(direccion);
+            InputMethodManager teclado = requireContext().getSystemService(InputMethodManager.class);
+            teclado.hideSoftInputFromWindow(campo.getWindowToken(), 0);
+            estado.setTextColor(Estilo.color(requireContext(), R.color.suave));
+            estado.setText("Probando " + direccion + "…");
+            Api.entradas(new Api.Respuesta<List<Entrada>>() {
+                @Override
+                public void bien(List<Entrada> entradas) {
+                    if (binding == null) return;
+                    estado.setTextColor(Estilo.color(requireContext(), R.color.verde));
+                    estado.setText("✔ Conectado: " + entradas.size() + " tipos de entrada a la venta.");
+                }
+
+                @Override
+                public void mal(String mensaje) {
+                    if (binding == null) return;
+                    estado.setTextColor(Estilo.color(requireContext(), R.color.error));
+                    estado.setText("✘ No responde " + direccion + ". Comprueba la IP, que uvicorn "
+                            + "esté con --host 0.0.0.0 y que el móvil esté en la misma red.");
+                }
+            });
+        };
+        probar.setOnClickListener(v -> guardar.run());
+        campo.setOnEditorActionListener((v, accion, evento) -> {
+            if (accion == EditorInfo.IME_ACTION_DONE) { guardar.run(); return true; }
+            return false;
+        });
     }
 
     private TextView texto(String s, int color, float sp) {
