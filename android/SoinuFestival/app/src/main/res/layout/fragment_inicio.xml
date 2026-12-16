@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Portada: la foto del escenario detrás de todo, quieta mientras se baja (como background-attachment: fixed) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/fondo" />
+
+    <!-- Velo oscuro para leer el texto blanco, con un punto cálido -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#80081016" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- ===== El reclamo ===== -->
+            <LinearLayout
+                android:id="@+id/reclamo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="22dp"
+                android:paddingTop="28dp"
+                android:paddingEnd="22dp"
+                android:paddingBottom="28dp">
+
+                <TextView
+                    android:id="@+id/antetitulo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/pildora_oscura"
+                    android:drawablePadding="9dp"
+                    android:fontFamily="@font/inter_bold"
+                    android:letterSpacing="0.22"
+                    android:paddingStart="12dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="6dp"
+                    android:text="FESTIVAL DE MÚSICA · 3 DÍAS"
+                    android:textColor="@android:color/white"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/titulo"
+                    style="@style/Soinu.Titulo.Negro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:letterSpacing="0.06"
+                    android:shadowColor="#59000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="6"
+                    android:text="SOINU"
+                    android:textSize="66sp" />
+
+                <TextView
+                    style="@style/Soinu.Titulo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    android:lineSpacingMultiplier="1.15"
+                    android:shadowColor="#B3000000"
+                    android:shadowDy="1"
+                    android:shadowRadius="4"
+                    android:text="Sube al monte. Quédate hasta que se apague la última luz."
+                    android:textColor="@android:color/white"
+                    android:textSize="20sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="22dp"
+                    android:lineSpacingMultiplier="1.2"
+                    android:shadowColor="#B3000000"
+                    android:shadowDy="1"
+                    android:shadowRadius="4"
+                    android:text="Tres días de conciertos al aire libre en lo alto del monte, con el mar a un lado y la ciudad al otro. Bandas que ya te sabes de memoria y otras que vas a querer descubrir, de la tarde a la madrugada."
+                    android:textColor="@color/blanco_90"
+                    android:textSize="16sp" />
+
+                <!-- Los cuatro motivos, cada uno con su punto de color (se rellenan en InicioFragment) -->
+                <LinearLayout
+                    android:id="@+id/motivos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="22dp"
+                    android:orientation="vertical" />
+
+                <!-- Cinta con los grupos del cartel, que pasa sola -->
+                <TextView
+                    android:id="@+id/cinta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/pildora_oscura"
+                    android:ellipsize="marquee"
+                    android:fontFamily="@font/unbounded_bold"
+                    android:marqueeRepeatLimit="marquee_forever"
+                    android:paddingStart="16dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="10dp"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/ver_cartel"
+                    style="@style/Soinu.Boton.Claro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="16dp"
+                    android:text="Ver el cartel →" />
+
+                <TextView
+                    android:id="@+id/aviso"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:shadowColor="#B3000000"
+                    android:shadowDy="1"
+                    android:shadowRadius="4"
+                    android:textColor="@color/blanco_90"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- ===== Panel de entradas ===== -->
+            <LinearLayout
+                android:id="@+id/panel"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:background="@drawable/panel_entradas"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingTop="24dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="8dp">
+
+                <TextView
+                    style="@style/Soinu.Titulo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:text="Entradas"
+                    android:textSize="26sp" />
+
+                <TextView
+                    style="@style/Soinu.Suave"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="14dp"
+                    android:text="Precios por persona. Te las enviamos al correo." />
+
+                <TextView
+                    android:id="@+id/sin_conexion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:background="@drawable/caja_error"
+                    android:padding="12dp"
+                    android:textColor="@color/error"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
+                <ProgressBar
+                    android:id="@+id/cargando"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_margin="24dp"
+                    android:indeterminateTint="@color/rosa" />
+
+                <LinearLayout
+                    android:id="@+id/lista_entradas"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    style="@style/Soinu.Suave"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:gravity="center"
+                    android:paddingBottom="8dp"
+                    android:text="SOINU Festival · Venta oficial de entradas\nFoto: David Recio (CC0), Wikimedia Commons"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>

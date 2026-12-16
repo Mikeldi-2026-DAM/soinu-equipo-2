@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los colores de la web de SOINU (variables de base.html): si cambian, se cambian solo aquí -->
+<resources>
+    <color name="fondo">#F3F6F4</color>
+    <color name="tarjeta">#DBFFFFFF</color>        <!-- blanco al 86 % -->
+    <color name="caja">#D1FFFFFF</color>           <!-- blanco al 82 % -->
+    <color name="panel">#99FFFFFF</color>          <!-- blanco al 60 % -->
+    <color name="cabecera">#F0FFFFFF</color>
+    <color name="linea">#24122C3A</color>
+    <color name="linea_suave">#14122C3A</color>
+    <color name="tinta">#11222C</color>
+    <color name="suave">#4A5E68</color>
+    <color name="rosa">#D9482A</color>             <!-- coral, el color principal -->
+    <color name="naranja">#E8930C</color>          <!-- ámbar -->
+    <color name="violeta">#23915A</color>          <!-- verde de la hierba -->
+    <color name="cian">#1F7BAB</color>             <!-- azul del cielo -->
+    <color name="verde">#1D8150</color>
+    <color name="error">#C42347</color>
+    <color name="error_fondo">#12C42347</color>
+    <color name="error_borde">#59C42347</color>
+    <color name="oscuro">#2B2A2E</color>
+    <color name="logo_fondo">#14181C</color>
+    <!-- Sobre la foto de la portada -->
+    <color name="titulo_claro_1">#FF6A3D</color>
+    <color name="titulo_claro_2">#FFB02E</color>
+    <color name="blanco_90">#E6FFFFFF</color>
+    <color name="blanco_84">#D6FFFFFF</color>
+    <color name="aviso_claro">#FF8A65</color>
+    <color name="directo">#FF5A3C</color>
+    <color name="seleccion">#1FD9482A</color>
+</resources>

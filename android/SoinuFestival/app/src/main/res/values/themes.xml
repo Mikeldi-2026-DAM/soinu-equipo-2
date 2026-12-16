@@ -1,0 +1,129 @@
+<resources>
+    <style name="Theme.Soinu" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/rosa</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorSecondary">@color/naranja</item>
+        <item name="colorSurface">@android:color/white</item>
+        <item name="android:colorBackground">@color/fondo</item>
+        <item name="android:textColorPrimary">@color/tinta</item>
+        <item name="android:textColorSecondary">@color/suave</item>
+        <item name="android:textColor">@color/tinta</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:textColorHighlight">@color/seleccion</item>
+        <item name="colorControlActivated">@color/rosa</item>
+    </style>
+
+    <!-- Padre vacío: los estilos Soinu.Algo heredan de él por el nombre -->
+    <style name="Soinu" />
+
+    <!-- ===== Letras ===== -->
+    <style name="Soinu.Titulo">
+        <item name="android:fontFamily">@font/unbounded_bold</item>
+        <item name="android:textColor">@color/tinta</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="Soinu.Titulo.Negro">
+        <item name="android:fontFamily">@font/unbounded_black</item>
+    </style>
+    <!-- Título de las páginas interiores, en blanco sobre la foto -->
+    <style name="Soinu.TituloPagina" parent="Soinu.Titulo">
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">32sp</item>
+        <item name="android:shadowColor">#80000000</item>
+        <item name="android:shadowRadius">14</item>
+        <item name="android:shadowDy">2</item>
+    </style>
+    <style name="Soinu.SubtituloPagina">
+        <item name="android:textColor">@color/blanco_90</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:shadowColor">#99000000</item>
+        <item name="android:shadowRadius">6</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:layout_marginBottom">20dp</item>
+    </style>
+    <style name="Soinu.Suave">
+        <item name="android:textColor">@color/suave</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="Soinu.Etiqueta">
+        <item name="android:fontFamily">@font/inter_bold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/tinta</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+    </style>
+
+    <!-- ===== Botones: píldora con el degradado coral → ámbar, como en la web ===== -->
+    <style name="Soinu.Boton">
+        <item name="android:background">@drawable/boton_degradado</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:fontFamily">@font/inter_bold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:paddingTop">13dp</item>
+        <item name="android:paddingBottom">13dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:elevation">6dp</item>
+        <item name="android:outlineSpotShadowColor">@color/rosa</item>
+        <item name="android:outlineAmbientShadowColor">@color/rosa</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+    <style name="Soinu.Boton.Pequeno">
+        <item name="android:textSize">14sp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:paddingTop">9dp</item>
+        <item name="android:paddingBottom">9dp</item>
+        <item name="android:elevation">4dp</item>
+    </style>
+    <style name="Soinu.Boton.Secundario">
+        <item name="android:background">@drawable/boton_secundario</item>
+        <item name="android:textColor">@color/tinta</item>
+        <item name="android:elevation">0dp</item>
+    </style>
+    <!-- Secundario sobre la foto oscura -->
+    <style name="Soinu.Boton.Claro">
+        <item name="android:background">@drawable/boton_claro</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:elevation">0dp</item>
+    </style>
+
+    <!-- ===== Formularios ===== -->
+    <style name="Soinu.Campo">
+        <item name="android:background">@drawable/campo</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:textColor">@color/tinta</item>
+        <item name="android:textColorHint">@color/suave</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <!-- ===== Cajas y tarjetas ===== -->
+    <style name="Soinu.Caja">
+        <item name="cardBackgroundColor">@color/caja</item>
+        <item name="cardCornerRadius">19dp</item>
+        <item name="strokeColor">@color/linea</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="contentPadding">20dp</item>
+    </style>
+    <style name="Soinu.Tarjeta">
+        <item name="cardBackgroundColor">@color/tarjeta</item>
+        <item name="cardCornerRadius">15dp</item>
+        <item name="strokeColor">@color/linea_suave</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="Soinu.MenuTexto" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/inter_bold</item>
+    </style>
+    <style name="Soinu.IndicadorMenu" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/seleccion</item>
+    </style>
+</resources>

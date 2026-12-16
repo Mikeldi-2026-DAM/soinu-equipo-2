@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/raiz"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/oscuro"
+    android:orientation="vertical">
+
+    <!-- Cabecera: ecualizador, logo SOINU. y el botón de comprar, como la de la web -->
+    <LinearLayout
+        android:id="@+id/cabecera"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/cabecera"
+        android:gravity="center_vertical"
+        android:minHeight="60dp"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingEnd="14dp">
+
+        <LinearLayout
+            android:id="@+id/eq"
+            android:layout_width="wrap_content"
+            android:layout_height="18dp"
+            android:layout_marginEnd="10dp"
+            android:gravity="bottom"
+            android:orientation="horizontal"
+            android:importantForAccessibility="no">
+
+            <View android:layout_width="3dp" android:layout_height="match_parent" android:layout_marginEnd="3dp" android:background="@drawable/barra_eq" />
+            <View android:layout_width="3dp" android:layout_height="match_parent" android:layout_marginEnd="3dp" android:background="@drawable/barra_eq" />
+            <View android:layout_width="3dp" android:layout_height="match_parent" android:background="@drawable/barra_eq" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/logo"
+            style="@style/Soinu.Titulo.Negro"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:letterSpacing="0.12"
+            android:text="SOINU."
+            android:textSize="22sp" />
+
+        <TextView
+            android:id="@+id/comprar"
+            style="@style/Soinu.Boton.Pequeno"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Comprar entradas" />
+    </LinearLayout>
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/contenido"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/menu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/white"
+        app:itemActiveIndicatorStyle="@style/Soinu.IndicadorMenu"
+        app:itemIconTint="@color/menu_item"
+        app:itemTextAppearanceActive="@style/Soinu.MenuTexto"
+        app:itemTextAppearanceInactive="@style/Soinu.MenuTexto"
+        app:itemTextColor="@color/menu_item"
+        app:menu="@menu/menu_abajo" />
+</LinearLayout>

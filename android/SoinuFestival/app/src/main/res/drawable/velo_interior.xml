@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Páginas interiores: la foto oscura arriba (para el título en blanco) y clara abajo (para leer las tarjetas) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#A6081016"
+        android:centerColor="#B3B4BCBC"
+        android:centerY="0.32"
+        android:endColor="#F0F3F6F4" />
+</shape>
