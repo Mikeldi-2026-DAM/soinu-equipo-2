@@ -49,7 +49,7 @@
                 <span><strong>{{ item.vendidas }} / {{ item.totales }}</strong> ({{ item.porcentaje }}%)</span>
             </div>
             <div style="width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden;">
-                <div style="width: {{ item.porcentaje }}%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); border-radius: 999px;"></div>
+                <div class="barra-ocupacion" data-porcentaje="{{ item.porcentaje }}" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); border-radius: 999px; transition: width 0.4s ease;"></div>
             </div>
         </div>
         {% endfor %}
@@ -65,7 +65,7 @@
         </div>
         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
             <a href="/puerta" class="btn btn-secondary">🛂 Control Acceso Puerta</a>
-            <a href="/admin/exportar-csv" class="btn btn-secondary">📥 Exportar Ventas (CSV)</a>
+            <a href="/admin/ventas.csv" class="btn btn-secondary">📥 Descargar Ventas (.csv)</a>
             <a href="/usuarios/nuevo" class="btn">+ Registrar Usuario</a>
             <form action="/admin/salir" method="post" style="margin: 0;">
                 <button type="submit" class="btn btn-secondary">🔒 Bloquear</button>
@@ -113,8 +113,7 @@
                     <td>
                         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
                             <a href="/usuarios/{{ u.id }}/editar" class="btn btn-secondary" style="min-height: 36px; padding: 0.35rem 0.85rem; font-size: 0.85rem;">Editar</a>
-                            <form action="/usuarios/{{ u.id }}/borrar" method="post" style="margin: 0;"
-                                  onsubmit="return confirm('¿Seguro que quieres eliminar a {{ u.nombre }} {{ u.apellidos }}?');">
+                            <form action="/usuarios/{{ u.id }}/borrar" method="post" class="form-borrar-usuario" data-nombre="{{ u.nombre }} {{ u.apellidos }}" style="margin: 0;">
                                 <button type="submit" class="btn btn-danger" style="min-height: 36px; padding: 0.35rem 0.85rem; font-size: 0.85rem;">Borrar</button>
                             </form>
                         </div>
@@ -130,6 +129,18 @@
     </div>
 
     <script>
+        document.querySelectorAll(".barra-ocupacion").forEach(barra => {
+            barra.style.width = `${barra.dataset.porcentaje || 0}%`;
+        });
+
+        document.querySelectorAll(".form-borrar-usuario").forEach(form => {
+            form.addEventListener("submit", e => {
+                if (!confirm(`¿Seguro que quieres eliminar a ${form.dataset.nombre}?`)) {
+                    e.preventDefault();
+                }
+            });
+        });
+
         const inputBuscador = document.getElementById("buscador-usuarios");
         const btnLimpiar = document.getElementById("btn-limpiar-busqueda");
         const contadorUsuarios = document.getElementById("contador-usuarios");

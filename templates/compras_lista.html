@@ -4,17 +4,37 @@
 {% block content %}
 <div class="card">
     <h2 style="margin-top: 0;">Historial de compras y localizadores</h2>
-    <p>Busca tus entradas por correo electrónico, nombre o código localizador.</p>
+    <p>Busca y filtra tus reservas por texto, fecha de compra o tipo de entrada/artículo.</p>
 
-    <form action="/compras" method="get" style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
-        <div style="flex: 1; min-width: 240px;">
-            <label for="q" style="margin-top: 0;">Buscar compra</label>
-            <input type="search" id="q" name="q" value="{{ q }}" placeholder="Ej. SOINU-A1B2C3 o correo@ejemplo.com">
+    <form action="/compras" method="get" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: end;">
+        <div>
+            <label for="q" style="margin-top: 0;">Localizador, titular o correo</label>
+            <input type="search" id="q" name="q" value="{{ q }}" placeholder="Ej. SOINU-A1B2C3 o correo">
         </div>
-        <button type="submit" class="btn">Buscar</button>
-        {% if q %}
-            <a href="/compras" class="btn btn-secondary">Limpiar filtro</a>
-        {% endif %}
+
+        <div>
+            <label for="fecha" style="margin-top: 0;">Filtrar por fecha</label>
+            <input type="date" id="fecha" name="fecha" value="{{ fecha }}">
+        </div>
+
+        <div>
+            <label for="tipo" style="margin-top: 0;">Filtrar por tipo</label>
+            <select id="tipo" name="tipo">
+                <option value="" {% if not tipo %}selected{% endif %}>Todos los artículos</option>
+                <option value="entrada" {% if tipo == 'entrada' %}selected{% endif %}>Solo Entradas</option>
+                <option value="extra" {% if tipo == 'extra' %}selected{% endif %}>Solo Bebidas & Merch</option>
+                {% for ent in entradas_catalogo %}
+                    <option value="{{ ent.id }}" {% if tipo == ent.id|string %}selected{% endif %}>{{ ent.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+            <button type="submit" class="btn">Filtrar</button>
+            {% if q or fecha or tipo %}
+                <a href="/compras" class="btn btn-secondary">Limpiar</a>
+            {% endif %}
+        </div>
     </form>
 </div>
 
@@ -25,7 +45,8 @@
             <tr>
                 <th>Localizador</th>
                 <th>Titular</th>
-                <th>Entrada</th>
+                <th>Artículo / Entrada</th>
+                <th>Fecha</th>
                 <th>Cant.</th>
                 <th>Total</th>
                 <th>Acciones</th>
@@ -37,6 +58,7 @@
                 <td><strong>{{ c.codigo }}</strong></td>
                 <td>{{ c.nombre_comprador }}<br><small>{{ c.correo }}</small></td>
                 <td>{{ c.tipo_nombre }}</td>
+                <td><small>{{ c.fecha[:10] }}</small></td>
                 <td>{{ c.cantidad }}</td>
                 <td><strong>{{ "%.2f"|format(c.total) }} €</strong></td>
                 <td>
@@ -55,7 +77,8 @@
 </div>
 {% else %}
 <div class="card">
-    <p>No se han encontrado compras registradas.</p>
+    <p>No se han encontrado compras con los filtros seleccionados.</p>
+    <a href="/compras" class="btn btn-secondary">Ver todas las compras</a>
     <a href="/" class="btn">Ir a comprar entradas</a>
 </div>
 {% endif %}

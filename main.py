@@ -695,7 +695,7 @@ def procesar_compra_extra(
 
     return RedirectResponse(url=f"/compra/{compra_id}", status_code=303)
 
-# --- CONFIRMACIÓN E HISTORIAL DE COMPRAS (SQLITE) ---
+# --- CONFIRMACIÓN E HISTORIAL DE COMPRAS CON FILTRO POR FECHA Y TIPO ---
 @app.get("/compra/{compra_id}", response_class=HTMLResponse)
 def confirmacion_compra(request: Request, compra_id: int):
     sesion = obtener_sesion(request)
@@ -709,20 +709,47 @@ def confirmacion_compra(request: Request, compra_id: int):
     return templates.TemplateResponse(request, "compra_confirmacion.html", {"compra": compra, "sesion": sesion})
 
 @app.get("/compras", response_class=HTMLResponse)
-def listar_compras(request: Request, q: str = ""):
+def listar_compras(request: Request, q: str = "", fecha: str = "", tipo: str = ""):
     sesion = obtener_sesion(request)
-    termino = f"%{q.strip().lower()}%"
+    condiciones = []
+    parametros = []
+
+    if q.strip():
+        termino = f"%{q.strip().lower()}%"
+        condiciones.append("(LOWER(correo) LIKE ? OR LOWER(codigo) LIKE ? OR LOWER(nombre_comprador) LIKE ?)")
+        parametros.extend([termino, termino, termino])
+
+    if fecha.strip():
+        condiciones.append("fecha LIKE ?")
+        parametros.append(f"{fecha.strip()}%")
+
+    if tipo.strip():
+        if tipo.strip() in ("entrada", "extra"):
+            condiciones.append("tipo_articulo = ?")
+            parametros.append(tipo.strip())
+        elif tipo.strip().isdigit():
+            condiciones.append("entrada_id = ?")
+            parametros.append(int(tipo.strip()))
+
+    consulta = "SELECT * FROM compras"
+    if condiciones:
+        consulta += " WHERE " + " AND ".join(condiciones)
+    consulta += " ORDER BY id DESC"
+
     with conectar() as conn:
-        if q.strip():
-            filas = conn.execute(
-                """SELECT * FROM compras
-                   WHERE LOWER(correo) LIKE ? OR LOWER(codigo) LIKE ? OR LOWER(nombre_comprador) LIKE ?
-                   ORDER BY id DESC""",
-                (termino, termino, termino)
-            ).fetchall()
-        else:
-            filas = conn.execute("SELECT * FROM compras ORDER BY id DESC").fetchall()
-    return templates.TemplateResponse(request, "compras_lista.html", {"compras": [dict(f) for f in filas], "q": q, "sesion": sesion})
+        filas = conn.execute(consulta, parametros).fetchall()
+
+    return templates.TemplateResponse(
+        request, "compras_lista.html",
+        {
+            "compras": [dict(f) for f in filas],
+            "q": q,
+            "fecha": fecha,
+            "tipo": tipo,
+            "entradas_catalogo": ENTRADAS_BASE,
+            "sesion": sesion
+        }
+    )
 
 @app.post("/compras/{compra_id}/anular")
 def anular_compra(compra_id: int):
@@ -787,38 +814,45 @@ def admin_salir():
     resp.delete_cookie(key="soinu_admin")
     return resp
 
-@app.get("/admin/exportar-csv")
-def exportar_compras_csv(request: Request):
-    if not es_admin(request):
-        raise HTTPException(status_code=403, detail="Acceso exclusivo para administradores")
-
+def generar_csv_ventas():
     with conectar() as conn:
-        filas = conn.execute("SELECT * FROM compras ORDER BY id DESC").fetchall()
+        filas = conn.execute("SELECT * FROM compras ORDER BY id ASC").fetchall()
 
     buffer = io.StringIO()
-    buffer.write("\ufeff")
-    writer = csv.writer(buffer, delimiter=";")
-    writer.writerow(["ID", "Localizador", "Tipo", "Concepto", "Cantidad", "Total (EUR)", "Fecha", "Titular", "Correo", "Validada"])
+    writer = csv.writer(buffer, delimiter=",")
+    writer.writerow(["localizador", "fecha", "cliente", "email", "producto", "cantidad", "precio_unitario", "total"])
     for c in filas:
+        precio_unit = round(c["total"] / c["cantidad"], 2) if c["cantidad"] else 0.0
+        fecha_corta = c["fecha"][:10]
         writer.writerow([
-            c["id"],
             c["codigo"],
-            c["tipo_articulo"],
-            c["tipo_nombre"],
-            c["cantidad"],
-            f"{c['total']:.2f}",
-            c["fecha"],
+            fecha_corta,
             c["nombre_comprador"],
             c["correo"],
-            "SI" if c["validada"] else "NO"
+            c["tipo_nombre"],
+            c["cantidad"],
+            f"{precio_unit:.2f}",
+            f"{c['total']:.2f}",
         ])
 
     buffer.seek(0)
     return StreamingResponse(
         iter([buffer.getvalue()]),
         media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": "attachment; filename=ventas_soinu_2026.csv"}
+        headers={"Content-Disposition": "attachment; filename=ventas-web.csv"}
     )
+
+@app.get("/admin/ventas.csv")
+def exportar_ventas_csv(request: Request):
+    if not es_admin(request):
+        raise HTTPException(status_code=403, detail="Acceso exclusivo para administradores")
+    return generar_csv_ventas()
+
+@app.get("/admin/exportar-csv")
+def exportar_compras_csv_alias(request: Request):
+    if not es_admin(request):
+        raise HTTPException(status_code=403, detail="Acceso exclusivo para administradores")
+    return generar_csv_ventas()
 
 # --- PÁGINAS DE USUARIOS / PERFIL (SQLITE PROTEGIDO) ---
 @app.get("/usuarios", response_class=HTMLResponse)
